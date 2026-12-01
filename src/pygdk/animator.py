@@ -40,9 +40,11 @@ class EAnimData:
                 self._timer.reset()
                 self.current_index = 0
             return
-        if self.frame_datas[self.current_index+1].time < self._timer.time:
+        while (
+            self.current_index < len(self.frame_datas) - 1
+            and self.frame_datas[self.current_index + 1].time <= self._timer.time
+        ):
             self.current_index += 1
-        #TODO フレーム落ち（ウィンドウを掴むなど）で遅れた場合、毎フレームインデックスを更新して追いつこうとするので、そこの改善必要
 
 class EAnimator:
     """Entity Animator"""
