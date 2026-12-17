@@ -52,11 +52,15 @@ class Button(_base.Element):
 
         self.callback_clicked = callback_clicked
 
-        self.box_obj = _Box(u, v, *self.size.tuple, color, padding, border)
+        self.box_obj = _Box(
+            u, v, *self.size.tuple, color=color, padding=padding, border=border
+        )
         self.set_child(self.box_obj)
         self.box_obj.uv = Vec2(0, 0)
 
-        self.text_obj = _Text(u, v, text, textAttributes, padding=padding)
+        self.text_obj = _Text(
+            u, v, text, textAttributes=textAttributes, padding=padding
+        )
         self.set_child(self.text_obj)
         self.text_obj.uv = Vec2(0, 0)
 
@@ -117,13 +121,13 @@ class ImageButton(Button):
             v,
             width,
             self.image_obj.size.height,
-            text,
-            textAttributes,
-            (0, 0, 0, 0),
-            border,
-            padding,
-            callback_clicked,
-            animator,
+            text=text,
+            textAttributes=textAttributes,
+            color=(0, 0, 0, 0),
+            border=border,
+            padding=padding,
+            callback_clicked=callback_clicked,
+            animator=animator,
         )
         super().set_child(self.image_obj)
         self.image_obj.uv = Vec2(0, 0)

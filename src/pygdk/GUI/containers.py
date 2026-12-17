@@ -125,7 +125,12 @@ class ContainerBase(_base.Element):
             # u, v = _base._pos2uv(self.pos, self.size.width, self.size.height)
             if _vertical_scroll and self.v_scrollBar_obj is None:
                 self.v_scrollBar_obj = _VerticalScrollBar(
-                    0, 0, self.item_size, self.size, self.bar_style, self._padding
+                    0,
+                    0,
+                    self.item_size,
+                    self.size,
+                    bar_style=self.bar_style,
+                    padding=self._padding,
                 )
                 self.v_scrollBar_obj.pos = Vec2(0, 0)
                 self.set_child(self.v_scrollBar_obj)
@@ -137,7 +142,12 @@ class ContainerBase(_base.Element):
 
             if _horizontal_scroll and self.h_scrollBar_obj is None:
                 self.h_scrollBar_obj = _HorizontalScrollBar(
-                    0, 0, self.item_size, self.size, self.bar_style, self._padding
+                    0,
+                    0,
+                    self.item_size,
+                    self.size,
+                    bar_style=self.bar_style,
+                    padding=self._padding,
                 )
                 self.h_scrollBar_obj.pos = Vec2(0, 0)
                 self.set_child(self.h_scrollBar_obj)
@@ -560,10 +570,16 @@ class TabContainer(_base.Element):
 
         tab_buttons: list[_base.Element] = []
         for tab_property in tab_properties:
-            label = Label(0, 0, tab_property.name, tab_textAttributes, padding=padding)
+            label = Label(
+                0,
+                0,
+                tab_property.name,
+                textAttributes=tab_textAttributes,
+                padding=padding,
+            )
             button_width = label.size.width + padding.left + padding.right
             button_height = label.size.height + padding.top + padding.bottom
-            callback = lambda tab=tab_property: self.on_click_tab(
+            callback_clicked = lambda tab=tab_property: self.on_click_tab(
                 tab_properties.index(tab)
             )
 
@@ -581,7 +597,7 @@ class TabContainer(_base.Element):
                     color=background_color,
                     border=button_border,
                     padding=padding,
-                    callback_clicked=callback,
+                    callback_clicked=callback_clicked,
                 )
             else:
                 background_image = tab_background.image
@@ -592,11 +608,11 @@ class TabContainer(_base.Element):
                     0,
                     button_width,
                     tab_property.name,
-                    tab_textAttributes,
-                    copy.copy(background_image),
-                    button_border,
-                    padding,
-                    callback_clicked=callback,
+                    textAttributes=tab_textAttributes,
+                    image=copy.copy(background_image),
+                    border=button_border,
+                    padding=padding,
+                    callback_clicked=callback_clicked,
                 )
             tab_buttons.append(tab_button)
 
@@ -613,8 +629,8 @@ class TabContainer(_base.Element):
             0,
             width,
             tab_height,
-            tab_background,
-            padding,
+            background=tab_background,
+            padding=padding,
             items=tab_buttons,
             bar_style=ScrollBarStyle(0),
             lock_vertical_scroll=True,
@@ -630,9 +646,9 @@ class TabContainer(_base.Element):
             v,
             width,
             height - self.HC_Tab.size.height,
-            tabitems_background,
-            padding,
-            self.tab_properties[self.current_tabIndex].items,
+            background=tabitems_background,
+            padding=padding,
+            items=self.tab_properties[self.current_tabIndex].items,
             bar_style=bar_style,
         )
         self.set_child(self.VC_TabItems)

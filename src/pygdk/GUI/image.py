@@ -23,12 +23,13 @@ class Image(base.Element):
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
         try:
+            assert profile.window is not None
             _pg.Window.get_surface(profile.window.window)
             self.img_surface = _pg.image.load(img_filepath).convert_alpha()
         except FileNotFoundError as e:
             print(f"[Image.__init__] {e}")
             self.img_surface = _pg.image.load(
-                _files("pygdk").joinpath("assets", "img", "NoImage.png")
+                _files("pygdk").joinpath("assets", "img", "NoImage.png")  # pyright: ignore
             ).convert_alpha()
 
         height = self.img_surface.get_height() * width / self.img_surface.get_width()

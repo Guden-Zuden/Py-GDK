@@ -12,6 +12,7 @@ class ToolBar(_base.Element):
         self,
         u: float,
         v: float,
+        *,
         textAttributes: TextAttributes = _profile.default_textAttributes,
         toolbar_background: _Optional[Background] = None,
         dropdownMenu_background: _Optional[Background] = None,
@@ -28,9 +29,9 @@ class ToolBar(_base.Element):
             v,
             _profile.width,
             textAttributes.FontSize + padding.top + padding.bottom,
-            padding,
-            border,
-            animator,
+            padding=padding,
+            border=border,
+            animator=animator,
         )
         self.pos.y += self.size.height / 2
         self.textAttributes = textAttributes

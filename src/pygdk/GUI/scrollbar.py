@@ -42,11 +42,20 @@ class VerticalScrollBar(ScrollBarBase):
         v: float,
         item_size: Vec2,
         field_size: Vec2,
+        *,
         bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
         padding=_profile.default_padding,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
-        super().__init__(u, v, item_size, field_size, bar_style, padding, animator)
+        super().__init__(
+            u,
+            v,
+            item_size,
+            field_size,
+            bar_style=bar_style,
+            padding=padding,
+            animator=animator,
+        )
         self.start_pos = Vec2(self.size.width, 0)
         self.start_pos.x -= self.bar_style.width / 2  # 太さの補正
         self.start_pos.y -= (
@@ -123,11 +132,20 @@ class HorizontalScrollBar(ScrollBarBase):
         v: float,
         item_size: Vec2,
         field_size: Vec2,
+        *,
         bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
         padding=_profile.default_padding,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
-        super().__init__(u, v, item_size, field_size, bar_style, padding, animator)
+        super().__init__(
+            u,
+            v,
+            item_size,
+            field_size,
+            bar_style=bar_style,
+            padding=padding,
+            animator=animator,
+        )
         self.start_pos = Vec2(0, self.size.height)
         self.start_pos.y -= self.bar_style.width / 2  # 太さの補正
         self.start_pos.x -= self.field_size.width / self.item_size.width * self.scroll_h

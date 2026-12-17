@@ -43,10 +43,10 @@ class Label(_base.Element):
             v,
             size.width,
             size.height,
-            padding,
-            border,
-            animator,
-            feedback_option,
+            padding=padding,
+            border=border,
+            animator=animator,
+            feedback_option=feedback_option,
             anchor=anchor,
         )
 
@@ -204,13 +204,13 @@ class LinkLabel(Label):
             u,
             v,
             text,
-            textAttributes,
-            padding,
-            wrap_width,
-            border,
-            animator,
-            FeedbackOption(True, True),
-            anchor,
+            textAttributes=textAttributes,
+            padding=padding,
+            wrap_width=wrap_width,
+            border=border,
+            animator=animator,
+            feedback_option=FeedbackOption(True, True),
+            anchor=anchor,
         )
 
     def _get_text_attributes(self):

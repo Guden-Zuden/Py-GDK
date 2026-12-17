@@ -18,8 +18,8 @@ class DockingData:
         gui_component: base.Element,
         docking_direction: DockingDirection,
         pos: Vec2,
-        current_width: int,
-        current_height: int,
+        current_width: float,
+        current_height: float,
     ) -> None:
         self.gui_component = gui_component
         self.docking_direction = docking_direction
@@ -49,8 +49,8 @@ class DockingData_End:
         self,
         gui_component: base.Element,
         pos: Vec2,
-        current_width: int,
-        current_height: int,
+        current_width: float,
+        current_height: float,
     ) -> None:
         self.gui_component = gui_component
         _set_geometry(gui_component, pos, Vec2(current_width, current_height))
@@ -59,7 +59,7 @@ class DockingData_End:
 class DockingManager:
     """Experimental"""
 
-    def __init__(self, width: int, height: int) -> None:
+    def __init__(self, width: float, height: float) -> None:
         self.docking_datas: list[DockingData | DockingData_End] = []
         self.current_width = width
         self.current_height = height
