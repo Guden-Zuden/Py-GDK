@@ -47,6 +47,7 @@ class EAnimData:
         ):
             self.current_index += 1
 
+
 class EAnimator:
     """Entity Animator"""
 

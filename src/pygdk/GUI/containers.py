@@ -276,7 +276,11 @@ class VerticalAlignContainer(ContainerBase):
     def _calc_size(self):
         self.item_size.width = 0
         if len(self.items) != 0:
-            self.item_size.width = max([item.size.width for item in self.items]) + self._padding.left + self._padding.right
+            self.item_size.width = (
+                max([item.size.width for item in self.items])
+                + self._padding.left
+                + self._padding.right
+            )
 
         self.item_size.height = 0
         for item in self.items:
