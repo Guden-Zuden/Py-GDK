@@ -5,11 +5,10 @@ from . import entity as _entity
 
 import json
 import os
-from typing import (
-    Optional as _Optional
-)
+from typing import Optional as _Optional
 from dataclasses import dataclass as _dataclass
 import pathlib
+
 
 class MapDataManager:
     def __init__(self, width: int, height: int, init_sprite_num: int):
@@ -22,24 +21,28 @@ class MapDataManager:
             "ground": [[init_sprite_num for x in range(width)] for j in range(height)]
         }
 
-    def load_sprite(self): # Not yet.
+    def load_sprite(self):  # Not yet.
         from tkinter import filedialog
+
         file_object = filedialog.askopenfile(filetypes=[("JSONファイル", "*.json")])
         if file_object:
             sprite = _sprite.Sprite()
             # sprite.load_tile(file_object.name, sprite_size, sprite_padding, )
             # TODO
 
+
 @_dataclass
 class MapLayer:
     name: str
     data: list[list[int]]
+
 
 @_dataclass
 class MapData:
     width: int
     height: int
     map_datas: list[MapLayer]
+
 
 @_dataclass
 class _Viewport:
@@ -54,12 +57,11 @@ class _Viewport:
     def get_height(self):
         return self.end_y - self.start_y
 
-def _get_viewport(
-        map_w: int, map_h: int,
-        offset_x: float, offset_y: float):
+
+def _get_viewport(map_w: int, map_h: int, offset_x: float, offset_y: float):
     assert _profile.window is not None
 
-    halfsize = _profile.sprite_size/2
+    halfsize = _profile.sprite_size / 2
 
     # begin of map_x
     if offset_x > -halfsize:
@@ -76,7 +78,9 @@ def _get_viewport(
     if _offset_x < _profile.width + halfsize:
         end_mx = map_w - 1
     elif _offset_x < (_profile.width + (map_w - 1) * _profile.sprite_size - halfsize):
-        end_mx = map_w - (int(abs(_offset_x + halfsize - _profile.width)) // _profile.sprite_size + 1)
+        end_mx = map_w - (
+            int(abs(_offset_x + halfsize - _profile.width)) // _profile.sprite_size + 1
+        )
     else:
         end_mx = 0
 
@@ -95,11 +99,14 @@ def _get_viewport(
     if _offset_y < _profile.height + halfsize:
         end_my = map_h - 1
     elif _offset_y < (_profile.height + (map_h - 1) * _profile.sprite_size - halfsize):
-        end_my = map_h - (int(abs(_offset_y + halfsize - _profile.height)) // _profile.sprite_size + 1)
+        end_my = map_h - (
+            int(abs(_offset_y + halfsize - _profile.height)) // _profile.sprite_size + 1
+        )
     else:
         end_my = 0
 
     return (start_mx, end_mx, start_my, end_my)
+
 
 class Tilemap:
     def __init__(self, sprite: _Optional[_sprite.Sprite] = None) -> None:
@@ -109,7 +116,7 @@ class Tilemap:
             self.map_sprite = sprite
         else:
             self.map_sprite = _sprite.Sprite()
-            
+
         self.map_data: _Optional[MapData] = None
         self.collision_data: list[list[int]] = []
         self.viewport = _Viewport(0, 0, 0, 0)
@@ -119,7 +126,7 @@ class Tilemap:
 
     def load(self, filepath: str | pathlib.Path):
         """Load the map data file."""
-        with open(filepath, 'r') as f:
+        with open(filepath, "r") as f:
             try:
                 data = json.load(f)
 
@@ -142,16 +149,19 @@ class Tilemap:
     def update_viewport(self, offset_x: float, offset_y: float):
         assert _profile.window
         assert self.map_data
-        self.viewport.start_x,\
-        self.viewport.end_x,\
-        self.viewport.start_y,\
-        self.viewport.end_y = _get_viewport(self.map_data.width, self.map_data.height, offset_x, offset_y)
+        (
+            self.viewport.start_x,
+            self.viewport.end_x,
+            self.viewport.start_y,
+            self.viewport.end_y,
+        ) = _get_viewport(self.map_data.width, self.map_data.height, offset_x, offset_y)
 
     def draw_collision(self, offset_x: float, offset_y: float):
         assert _profile.sprite_size
         assert self.map_data
 
-        if self.__loaded == False: return
+        if self.__loaded == False:
+            return
         self.update_viewport(offset_x, offset_y)
 
         for x in range(self.viewport.get_width()):
@@ -166,7 +176,8 @@ class Tilemap:
                     if layer.name == "collision":
                         self.map_sprite.draw_border(layer.data[_y][_x], rect_x, rect_y)
 
-    def update(self): pass
+    def update(self):
+        pass
 
     def draw(self, offset_x: float, offset_y: float):
         assert _profile.sprite_size
@@ -176,12 +187,12 @@ class Tilemap:
                 print("warning: There are not map data.")
                 self.__warned = True
             return
-        
+
         assert self.map_data
 
         self.update_viewport(-offset_x, -offset_y)
-        for x in range(self.viewport.get_width()+1):
-            for y in range(self.viewport.get_height()+1):
+        for x in range(self.viewport.get_width() + 1):
+            for y in range(self.viewport.get_height() + 1):
                 _x = x + self.viewport.start_x
                 _y = y + self.viewport.start_y
 

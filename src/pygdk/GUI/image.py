@@ -7,26 +7,38 @@ from .. import animator as _animator
 import pygame as _pg
 import pathlib
 from importlib.resources import files as _files
-from typing import (
-    Optional as _Optional
-)
+from typing import Optional as _Optional
+
 
 class Image(base.Element):
-    def __init__(self, u: float, v: float, img_filepath: str | pathlib.Path, width: float,
-                 padding=profile.default_padding, border: base.Border = Border(0, colors.WHITE),
-                 animator: _Optional[_animator.GAnimator] = None) -> None:
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        img_filepath: str | pathlib.Path,
+        width: float,
+        *,
+        padding=profile.default_padding,
+        border: base.Border = Border(0, colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
         try:
             _pg.Window.get_surface(profile.window.window)
             self.img_surface = _pg.image.load(img_filepath).convert_alpha()
         except FileNotFoundError as e:
             print(f"[Image.__init__] {e}")
-            self.img_surface = _pg.image.load(_files("pygdk").joinpath("assets", "img", "NoImage.png")).convert_alpha()
+            self.img_surface = _pg.image.load(
+                _files("pygdk").joinpath("assets", "img", "NoImage.png")
+            ).convert_alpha()
 
         height = self.img_surface.get_height() * width / self.img_surface.get_width()
-        self.displayed_img_surface = _pg.transform.smoothscale(self.img_surface, (width, height))
-        
+        self.displayed_img_surface = _pg.transform.smoothscale(
+            self.img_surface, (width, height)
+        )
 
-        super().__init__(u, v, width, height, padding, border, animator)
+        super().__init__(
+            u, v, width, height, padding=padding, border=border, animator=animator
+        )
 
     def resize(self):
         """
@@ -34,24 +46,35 @@ class Image(base.Element):
         This method resizes the image while preserving its aspect ratio.\n
         Please call this method after changing width only. The height will be ignored.
         """
-        self.size.height = self.img_surface.get_height() * self.size.width / self.img_surface.get_width()
-        self.displayed_img_surface = _pg.transform.smoothscale(self.img_surface, (self.size).tuple)
+        self.size.height = (
+            self.img_surface.get_height()
+            * self.size.width
+            / self.img_surface.get_width()
+        )
+        self.displayed_img_surface = _pg.transform.smoothscale(
+            self.img_surface, (self.size).tuple
+        )
 
     def resize_strict(self):
         """
         _resize() is called in update(), but this method must be called after resizing.\n
         This method resizes the image without preserving its aspect ratio.
         """
-        self.displayed_img_surface = _pg.transform.smoothscale(self.img_surface, (self.size).tuple)
+        self.displayed_img_surface = _pg.transform.smoothscale(
+            self.img_surface, (self.size).tuple
+        )
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         from ..time import BenchMark
+
         with BenchMark("image.update()"):
             super().update()
 
     def draw(self) -> None:
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
 
         self.surface.blit(self.displayed_img_surface)

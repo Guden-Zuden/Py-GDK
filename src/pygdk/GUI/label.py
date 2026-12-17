@@ -7,20 +7,22 @@ from .. import profile as _profile
 from .. import colors as _colors
 from .. import animator as _animator
 
+
 class Label(_base.Element):
     def __init__(
-            self, 
-            u: float, 
-            v: float, 
-            text: str, 
-            textAttributes = _profile.default_textAttributes, 
-            padding = _profile.default_padding, 
-            wrap_width: int = 0, 
-            border: Border = Border(0, _colors.WHITE), 
-            animator: _Optional[_animator.GAnimator] = None,
-            feedback_option: _Optional[FeedbackOption] = None,
-            anchor: Anchor = Anchor.CENTER,
-            ) -> None:
+        self,
+        u: float,
+        v: float,
+        text: str,
+        *,
+        textAttributes=_profile.default_textAttributes,
+        padding=_profile.default_padding,
+        wrap_width: int = 0,
+        border: Border = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+        feedback_option: _Optional[FeedbackOption] = None,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
         self._text = text
         self._wrap_width = wrap_width
         self._textAttributes = textAttributes
@@ -37,8 +39,15 @@ class Label(_base.Element):
         self._rendered_attributes_key = self._text_attributes_key(textAttributes)
 
         super().__init__(
-            u, v, size.width, size.height,
-            padding, border, animator, feedback_option, anchor=anchor,
+            u,
+            v,
+            size.width,
+            size.height,
+            padding,
+            border,
+            animator,
+            feedback_option,
+            anchor=anchor,
         )
 
     def _create_text_cache(self, textAttributes):
@@ -120,12 +129,12 @@ class Label(_base.Element):
 
     def _get_baseline_offset(self) -> float:
         return (
-            (self.surface.get_height() - self.text_surface.get_height()) / 2
-            + self.font.get_ascent()
-        )
+            self.surface.get_height() - self.text_surface.get_height()
+        ) / 2 + self.font.get_ascent()
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         super().update()
         if self.parent is None:
             pos = _base._uv2pos(
@@ -144,7 +153,8 @@ class Label(_base.Element):
         )
         if text_dirty and not self._dirty:
             self.set_dirty()
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         if text_dirty:
             self._render_text(textAttributes)
         super().draw()
@@ -152,39 +162,56 @@ class Label(_base.Element):
         self.reset_dirty()
 
     def set_text(self, text: str):
-        if self._text == text: return
+        if self._text == text:
+            return
         self._text = text
         self._text_dirty = True
         self.set_dirty()
+
     def set_wrap_width(self, wrap_width: int):
-        if self._wrap_width == wrap_width: return
+        if self._wrap_width == wrap_width:
+            return
         self._wrap_width = wrap_width
         self._text_dirty = True
         self.set_dirty()
+
     def set_textAttributes(self, textAttributes: TextAttributes):
         self._textAttributes = textAttributes
         self._text_dirty = True
         self.set_dirty()
+
     def set_anchor(self, anchor: Anchor):
         self._anchor = anchor
         self.set_dirty()
 
+
 class LinkLabel(Label):
     def __init__(
-            self, 
-            u: float, 
-            v: float, 
-            text: str, 
-            textAttributes = _profile.default_textAttributes, 
-            hovered_textAttributes: _Optional[TextAttributes] = None, 
-            padding = _profile.default_padding, 
-            wrap_width: int = 0, 
-            border: Border = Border(0, _colors.WHITE), 
-            animator: _Optional[_animator.GAnimator] = None,
-            anchor: Anchor = Anchor.CENTER,
-            ) -> None:
+        self,
+        u: float,
+        v: float,
+        text: str,
+        textAttributes=_profile.default_textAttributes,
+        hovered_textAttributes: _Optional[TextAttributes] = None,
+        padding=_profile.default_padding,
+        wrap_width: int = 0,
+        border: Border = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
         self.hovered_textAttributes = hovered_textAttributes
-        super().__init__(u, v, text, textAttributes, padding, wrap_width, border, animator, FeedbackOption(True, True), anchor)
+        super().__init__(
+            u,
+            v,
+            text,
+            textAttributes,
+            padding,
+            wrap_width,
+            border,
+            animator,
+            FeedbackOption(True, True),
+            anchor,
+        )
 
     def _get_text_attributes(self):
         if self._frame.hovering and self.hovered_textAttributes:

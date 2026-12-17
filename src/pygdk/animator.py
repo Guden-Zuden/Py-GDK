@@ -2,19 +2,20 @@ from . import time as _time
 from . import GUI as _GUI
 
 from dataclasses import dataclass as _dataclass
-from typing import (
-    Optional as _Optional,
-    Self as _Self
-)
+from typing import Optional as _Optional, Self as _Self
 import pytweening as _pytweening
+
 
 @_dataclass
 class AnimFrame:
     sprite_index: int
     time: float
+
+
 @_dataclass
 class AnimEnd:
     time: float
+
 
 class EAnimData:
     def __init__(self, frame_datas: list[AnimFrame | AnimEnd]) -> None:
@@ -35,33 +36,37 @@ class EAnimData:
 
     def update(self):
         self._timer.update()
-        if self.current_index == len(self.frame_datas)-1:
+        if self.current_index == len(self.frame_datas) - 1:
             if self.frame_datas[self.current_index].time < self._timer.time:
                 self._timer.reset()
                 self.current_index = 0
             return
-        if self.frame_datas[self.current_index+1].time < self._timer.time:
+        if self.frame_datas[self.current_index + 1].time < self._timer.time:
             self.current_index += 1
-        #TODO フレーム落ち（ウィンドウを掴むなど）で遅れた場合、毎フレームインデックスを更新して追いつこうとするので、そこの改善必要
+        # TODO フレーム落ち（ウィンドウを掴むなど）で遅れた場合、毎フレームインデックスを更新して追いつこうとするので、そこの改善必要
+
 
 class EAnimator:
     """Entity Animator"""
+
     def __init__(self, anim_datas: dict[str, EAnimData]) -> None:
         self.current_anim: _Optional[EAnimData] = None
         self.anim_datas: dict[str, EAnimData] = anim_datas
 
     def play(self, animation_name: str):
         self.current_anim = self.anim_datas[animation_name]
-        #TODO 呼び出されたときの挙動：最初からか途中からかどうか
+        # TODO 呼び出されたときの挙動：最初からか途中からかどうか
 
     def update(self):
-        if self.current_anim is None: return
+        if self.current_anim is None:
+            return
         self.current_anim.update()
 
     def get_index(self):
         if self.current_anim is None:
             raise Exception("Any animation are not played.")
         return self.current_anim.current_index
+
 
 class EasingBase:
     def __init__(self, dx: float, dy: float, dt: float) -> None:
@@ -70,12 +75,14 @@ class EasingBase:
 
     def update(self, timer: _time.Timer) -> tuple[float, float]: ...
 
+
 class EasingLinear(EasingBase):
     def update(self, timer: _time.Timer) -> tuple[float, float]:
         buf = _pytweening.linear(timer.time / self.dt)
         dx = self.dx * buf
         dy = self.dy * buf
         return (dx, dy)
+
 
 class EasingInCubic(EasingBase):
     def update(self, timer: _time.Timer) -> tuple[float, float]:
@@ -84,8 +91,10 @@ class EasingInCubic(EasingBase):
         dy = self.dy * buf
         return (dx, dy)
 
+
 class GAnimBase:
     """GUI Animation"""
+
     def __init__(self) -> None:
         self.start_x = 0.0
         self.start_y = 0.0
@@ -109,12 +118,13 @@ class GAnimBase:
 
     def update(self, gui_component: _GUI.base.GUIBase) -> None: ...
 
+
 class GAnim_MoveTo(GAnimBase):
     """Move the object"""
+
     def __init__(
-            self,
-            dx: float, dy: float, dt: float,
-            easing: _Optional[EasingBase] = None) -> None:
+        self, dx: float, dy: float, dt: float, easing: _Optional[EasingBase] = None
+    ) -> None:
         super().__init__()
         self.dx = dx
         self.dy = dy
@@ -137,6 +147,7 @@ class GAnim_MoveTo(GAnimBase):
             gui_component.pos.x = self.start_x + self.dx
             gui_component.pos.y = self.start_y + self.dy
 
+
 class GAnim_Play(GAnimBase):
     def __init__(self, GUI_Animator: GAnimator, anim_name: str) -> None:
         super().__init__()
@@ -145,16 +156,19 @@ class GAnim_Play(GAnimBase):
 
     def update(self, gui_component: _GUI.base.GUIBase):
         self.timer.update()
-        
+
         # if self.is_ended == False:
         if self.GUI_Animator.playing_anim_data is None:
             self.GUI_Animator.play(self.anim_name)
 
-        if (self.GUI_Animator.playing_anim_data is None
-            or self.GUI_Animator.playing_anim_data.current_anim is None):
+        if (
+            self.GUI_Animator.playing_anim_data is None
+            or self.GUI_Animator.playing_anim_data.current_anim is None
+        ):
             return
         if self.GUI_Animator.playing_anim_data.current_anim.is_ended:
             self.end()
+
 
 class GAnimData:
     def __init__(self) -> None:
@@ -167,7 +181,8 @@ class GAnimData:
     def begin(self, gui_component: _GUI.base.GUIBase):
         self.anim_end = False
         self.anim_index = 0
-        if self.current_anim is None: return
+        if self.current_anim is None:
+            return
 
         self.current_anim.begin(gui_component)
         self.current_anim = None
@@ -195,11 +210,12 @@ class GAnimData:
         self.current_anim.update(gui_component)
 
     def moveTo(
-            self,
-            delta_x: float,
-            delta_y: float,
-            time: float,
-            easing: _Optional[EasingBase] = None) -> _Self:
+        self,
+        delta_x: float,
+        delta_y: float,
+        time: float,
+        easing: _Optional[EasingBase] = None,
+    ) -> _Self:
         self.anim_datas.append(GAnim_MoveTo(delta_x, delta_y, time, easing))
         if self.current_anim is None:
             self.current_anim = self.anim_datas[0]
@@ -208,6 +224,7 @@ class GAnimData:
     def play(self, GUI_Animator: GAnimator, anim_name: str):
         self.anim_datas.append(GAnim_Play(GUI_Animator, anim_name))
         return self
+
 
 class GAnimator:
     def __init__(self, gui_component: _GUI.base.GUIBase) -> None:
@@ -227,13 +244,15 @@ class GAnimator:
 
     def playf(self, anim_name: str):
         """play animation if any animation is not played"""
-        if self.playing_anim_data: return
+        if self.playing_anim_data:
+            return
         self.playing_anim_data = self.anim_datas[anim_name]
         self.playing_anim_data.begin(self.gui_component)
         # print(f"[GAnimator.playf]: play {anim_name}")
 
     def update(self):
-        if self.playing_anim_data is None: return
+        if self.playing_anim_data is None:
+            return
 
         if self.playing_anim_data.anim_end:
             self.playing_anim_data = None
@@ -241,11 +260,11 @@ class GAnimator:
 
         self.playing_anim_data.update(self.gui_component)
 
+
 __all__ = [
     "AnimFrame",
     "EAnimData",
     "EAnimator",
-
     "EasingLinear",
     "GAnim_MoveTo",
     "GAnimData",

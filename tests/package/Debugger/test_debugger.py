@@ -37,7 +37,11 @@ class TestDebugger(unittest.TestCase):
     @staticmethod
     def make_box(width=40, height=20):
         return GDK.GUI.Box(
-            0, 0, width, height, (50, 80, 110),
+            0,
+            0,
+            width,
+            height,
+            (50, 80, 110),
             GDK.Padding(0),
             GDK.Border(0, GDK.colors.WHITE),
         )

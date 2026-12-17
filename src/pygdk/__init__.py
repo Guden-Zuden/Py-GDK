@@ -32,10 +32,8 @@ from . import event, key, mouse
 from . import colors
 from . import sound
 from . import time
-from .sprite import (
-    Sprite
-)
-from .import animator
+from .sprite import Sprite
+from . import animator
 from .window import (
     Window,
 )
@@ -49,8 +47,18 @@ import pygame
 import sys
 from typing import Optional as _Optional
 
-def init(title: str = "GameDeveloperKits", fps: int = 60, width: int = 600, height: int = 400, mapSprite_size: int = 32, window_width: _Optional[int] = None, window_height: _Optional[int] = None):
+
+def init(
+    title: str = "GameDeveloperKits",
+    fps: int = 60,
+    width: int = 600,
+    height: int = 400,
+    mapSprite_size: int = 32,
+    window_width: _Optional[int] = None,
+    window_height: _Optional[int] = None,
+):
     from . import core
+
     print("This Game Developer Kits is using pygame-ce.")
     profile.title = title
     profile.fps = fps
@@ -65,22 +73,30 @@ def init(title: str = "GameDeveloperKits", fps: int = 60, width: int = 600, heig
 
     core.init()
 
+
 def get_availableFonts():
     import pygame as pg
+
     for font in pg.font.get_fonts():
         print(font)
 
+
 def run():
     from . import core
+
     core.run()
+
 
 def exit():
     from . import core
+
     core.exit()
+
 
 @event.OnWindowResized()
 def on_windowResized(e):
     from . import core
+
     profile.window_width = e.x
     profile.window_height = e.y
 
@@ -109,5 +125,10 @@ def on_windowResized(e):
     for _layer in layer.LayerManager.layer_stack.values():
         for gui_component in _layer._GUIComponent_stack:
             gui_component.pos = Vec2(
-                profile.width/2 + profile.width/2 * gui_component.u - gui_component.size.width/2,
-                profile.height/2 + profile.height/2 * gui_component.v - gui_component.size.height/2)
+                profile.width / 2
+                + profile.width / 2 * gui_component.u
+                - gui_component.size.width / 2,
+                profile.height / 2
+                + profile.height / 2 * gui_component.v
+                - gui_component.size.height / 2,
+            )

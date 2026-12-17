@@ -14,31 +14,35 @@ class GUIDebugger:
         self.current_layer = layer
         self._manual_components: list[_GUI.base.Element] = []
 
-        self.GUI_Components_Container = DebuggerPanel([
-            _TabSource(
-                "GUI tree",
-                self._component_rows,
-                self._format_component,
-                lambda row: (
-                    row if isinstance(row, str) else (id(row[1]), row[0])
+        self.GUI_Components_Container = DebuggerPanel(
+            [
+                _TabSource(
+                    "GUI tree",
+                    self._component_rows,
+                    self._format_component,
+                    lambda row: row if isinstance(row, str) else (id(row[1]), row[0]),
                 ),
-            ),
-            _TabSource(
-                "GUI callbacks",
-                self._handler_rows,
-                self._format_handler,
-                lambda row: (
-                    row[0],
-                    id(row[1]),
-                ) if not isinstance(row, str) else row,
-            ),
-            _TabSource(
-                "Layers",
-                self._layer_rows,
-                self._format_layer,
-                lambda row: row[0] if not isinstance(row, str) else row,
-            ),
-        ])
+                _TabSource(
+                    "GUI callbacks",
+                    self._handler_rows,
+                    self._format_handler,
+                    lambda row: (
+                        (
+                            row[0],
+                            id(row[1]),
+                        )
+                        if not isinstance(row, str)
+                        else row
+                    ),
+                ),
+                _TabSource(
+                    "Layers",
+                    self._layer_rows,
+                    self._format_layer,
+                    lambda row: row[0] if not isinstance(row, str) else row,
+                ),
+            ]
+        )
         self.TP_GUI_components, self.TP_GUI_handlers, self.TP_layers = (
             self.GUI_Components_Container.tab_properties
         )
@@ -100,10 +104,7 @@ class GUIDebugger:
         elif isinstance(handler, _event.MousebuttonHandler):
             trigger = f" button={handler.mousebutton}"
 
-        return (
-            f"{event_type.name}: {name}{trigger} "
-            f"instances={len(handler.instances)}"
-        )
+        return f"{event_type.name}: {name}{trigger} instances={len(handler.instances)}"
 
     def _layer_rows(self) -> list[tuple[str, _layer.Layer] | str]:
         rows: list[tuple[str, _layer.Layer] | str] = list(
@@ -118,8 +119,7 @@ class GUIDebugger:
         name, layer = row
         panel = getattr(self, "GUI_Components_Container", None)
         component_count = sum(
-            component is not panel
-            for component in layer._GUIComponent_stack
+            component is not panel for component in layer._GUIComponent_stack
         )
         active = "*" if layer is LayerManager.current_layer else " "
         return f"{active} {name}: {component_count} GUI components"

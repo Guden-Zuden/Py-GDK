@@ -1,8 +1,5 @@
 from .base import *
-from .label import (
-    Label,
-    LinkLabel
-)
+from .label import Label, LinkLabel
 from .containers import (
     VerticalAlignContainer,
     HorizontalAlignContainer,
@@ -25,11 +22,6 @@ from .scrollbar import (
     HorizontalScrollBar,
 )
 
-from .docking import (
-    DockingDirection,
-    DockingManager
-)
+from .docking import DockingDirection, DockingManager
 
-from .toolbar import (
-    ToolBar
-)
+from .toolbar import ToolBar

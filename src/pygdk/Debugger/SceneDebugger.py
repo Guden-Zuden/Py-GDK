@@ -16,34 +16,38 @@ class SceneDebugger:
         self.current_layer = layer
         self._selected_scene = scene
 
-        self.Scene_Container = DebuggerPanel([
-            _TabSource(
-                "Scenes",
-                self._scene_rows,
-                self._format_scene,
-                lambda row: row[0] if not isinstance(row, str) else row,
-            ),
-            _TabSource(
-                "Entities",
-                self._entity_rows,
-                self._format_entity,
-                lambda row: id(row) if not isinstance(row, str) else row,
-            ),
-            _TabSource(
-                "Cameras",
-                self._camera_rows,
-                self._format_camera,
-                lambda row: getattr(row, "name", id(row))
-                if not isinstance(row, str)
-                else row,
-            ),
-            _TabSource(
-                "World",
-                self._world_rows,
-                self._format_world,
-                lambda row: id(row) if not isinstance(row, str) else row,
-            ),
-        ])
+        self.Scene_Container = DebuggerPanel(
+            [
+                _TabSource(
+                    "Scenes",
+                    self._scene_rows,
+                    self._format_scene,
+                    lambda row: row[0] if not isinstance(row, str) else row,
+                ),
+                _TabSource(
+                    "Entities",
+                    self._entity_rows,
+                    self._format_entity,
+                    lambda row: id(row) if not isinstance(row, str) else row,
+                ),
+                _TabSource(
+                    "Cameras",
+                    self._camera_rows,
+                    self._format_camera,
+                    lambda row: (
+                        getattr(row, "name", id(row))
+                        if not isinstance(row, str)
+                        else row
+                    ),
+                ),
+                _TabSource(
+                    "World",
+                    self._world_rows,
+                    self._format_world,
+                    lambda row: id(row) if not isinstance(row, str) else row,
+                ),
+            ]
+        )
         self.TP_scenes, self.TP_entities, self.TP_cameras, self.TP_world = (
             self.Scene_Container.tab_properties
         )
@@ -113,9 +117,7 @@ class SceneDebugger:
         scene = self._get_scene()
         active = scene is not None and camera is scene.current_camera
         following = getattr(camera, "following_entity", None)
-        following_name = (
-            type(following).__name__ if following is not None else "none"
-        )
+        following_name = type(following).__name__ if following is not None else "none"
         marker = "*" if active else " "
         return (
             f"{marker} {getattr(camera, 'name', type(camera).__name__)} "
@@ -132,12 +134,8 @@ class SceneDebugger:
         if map_data is None:
             tilemap_info = "none" if tilemap is None else "not loaded"
         else:
-            layer_names = ", ".join(
-                map_layer.name for map_layer in map_data.map_datas
-            )
-            tilemap_info = (
-                f"{map_data.width}x{map_data.height} layers=[{layer_names}]"
-            )
+            layer_names = ", ".join(map_layer.name for map_layer in map_data.map_datas)
+            tilemap_info = f"{map_data.width}x{map_data.height} layers=[{layer_names}]"
 
         collision_layers = scene.col_manager.collision_layers
         collider_count = sum(
@@ -145,9 +143,7 @@ class SceneDebugger:
             for collision_layer in collision_layers.values()
         )
         camera_name = (
-            scene.current_camera.name
-            if scene.current_camera is not None
-            else "none"
+            scene.current_camera.name if scene.current_camera is not None else "none"
         )
         return (
             f"view={scene.view_position.tuple} camera={camera_name} "

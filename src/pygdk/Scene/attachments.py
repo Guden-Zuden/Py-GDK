@@ -2,9 +2,8 @@ from .. import time as _time
 from ..base import *
 from .. import event as _event
 
-from abc import (
-    abstractmethod as _abstractmethod
-)
+from abc import abstractmethod as _abstractmethod
+
 
 class MovementModelBase:
     def __init__(self, accelaration: float, max_speed: float, brake: float) -> None:
@@ -16,6 +15,7 @@ class MovementModelBase:
     @_abstractmethod
     def update(self) -> None:
         raise NotImplementedError("Subclasses must implement this method.")
+
 
 class MovementModelPhysic(MovementModelBase):
     def update(self) -> None:
@@ -35,6 +35,7 @@ class MovementModelPhysic(MovementModelBase):
         self.velocity.x = max(-self.max_speed, min(self.max_speed, self.velocity.x))
         self.velocity.y = max(-self.max_speed, min(self.max_speed, self.velocity.y))
 
+
 class MovementModelMob(MovementModelBase):
     """
     #### Parameters
@@ -42,6 +43,7 @@ class MovementModelMob(MovementModelBase):
         max_speed - This movement speed.
 
     """
+
     def update(self):
         # if self.velocity.x > 0:
         #     self.velocity.x = max(0, self.velocity.x - self.brake * _time.dt)

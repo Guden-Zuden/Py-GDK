@@ -60,10 +60,7 @@ class TestTextBaseline(unittest.TestCase):
         )
 
         self.assertIs(buttons[0].parent, container)
-        baselines = [
-            button.pos.y + button._get_baseline_offset()
-            for button in buttons
-        ]
+        baselines = [button.pos.y + button._get_baseline_offset() for button in buttons]
         self.assertAlmostEqual(baselines[0], baselines[1])
 
     def test_label_reuses_text_rendering_for_non_text_changes(self):

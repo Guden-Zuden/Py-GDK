@@ -3,6 +3,7 @@ import pathlib as _pathlib
 
 from . import profile
 
+
 class AudioManager:
     """
     Default volume:
@@ -57,8 +58,8 @@ class AudioManager:
             sound = AudioManager.se_stack[index][1]
             sound.stop()
         except ValueError:
-            print(f"[AudioManager.stop_se] Not found \"{name}\"")
-            
+            print(f'[AudioManager.stop_se] Not found "{name}"')
+
     @staticmethod
     def stop_bgm():
         if AudioManager.playing_bgm_index == -1:
@@ -85,6 +86,7 @@ class AudioManager:
             print(f"[AudioManager.set_bgm_volume] invalid value: {value} > 1")
             return
         AudioManager.__bgm_volume = value
+
 
 load_se = AudioManager.load_se
 load_bgm = AudioManager.load_bgm

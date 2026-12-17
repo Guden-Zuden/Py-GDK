@@ -12,30 +12,36 @@ __import__ = [
     "_update_global_dt",
 ]
 
+
 def printTime(deltaTime: float):
-    print(f"Time: {'{:.4f}'.format(deltaTime)} \t FPS: {'{:.4f}'.format(1/deltaTime)}")
+    print(
+        f"Time: {'{:.4f}'.format(deltaTime)} \t FPS: {'{:.4f}'.format(1 / deltaTime)}"
+    )
+
 
 now: Callable[[], float] = perf_counter
 dt: float = 0.0
 
+
 @contextmanager
 def BenchMark(name):
     if not hasattr(BenchMark, "g_startTimes"):
-        BenchMark.g_startTimes = {} # pyright: ignore
+        BenchMark.g_startTimes = {}  # pyright: ignore
 
     if _profile.is_show_benchmark_log:
-        if name not in BenchMark.g_startTimes: # pyright: ignore
-            BenchMark.g_startTimes[name] = perf_counter() # pyright: ignore
+        if name not in BenchMark.g_startTimes:  # pyright: ignore
+            BenchMark.g_startTimes[name] = perf_counter()  # pyright: ignore
 
         start = perf_counter()
 
     yield
     if _profile.is_show_benchmark_log:
-        dt = perf_counter() - start # pyright: ignore
+        dt = perf_counter() - start  # pyright: ignore
 
-        if perf_counter() - BenchMark.g_startTimes[name] >= 1: # pyright: ignore
-            print(f"{name:<15}: {dt*1000:.6f}ms")
-            BenchMark.g_startTimes[name] = perf_counter() # pyright: ignore
+        if perf_counter() - BenchMark.g_startTimes[name] >= 1:  # pyright: ignore
+            print(f"{name:<15}: {dt * 1000:.6f}ms")
+            BenchMark.g_startTimes[name] = perf_counter()  # pyright: ignore
+
 
 class ScopedTimer:
     def __init__(self) -> None:
@@ -45,6 +51,7 @@ class ScopedTimer:
         self._end_time = perf_counter()
         deltaTime = self._end_time - self._start_time
         printTime(deltaTime)
+
 
 class Timer:
     def __init__(self) -> None:
@@ -65,12 +72,13 @@ class Timer:
     def info(self):
         printTime(self.delta_time)
 
+
 def _update_global_dt():
     """Call once each frame."""
     global dt
     # initial create attribute
     if not hasattr(_update_global_dt, "g_timer"):
-        _update_global_dt.g_timer = Timer() # pyright: ignore
+        _update_global_dt.g_timer = Timer()  # pyright: ignore
 
-    _update_global_dt.g_timer.update() # pyright: ignore
-    dt = _update_global_dt.g_timer.delta_time # pyright: ignore
+    _update_global_dt.g_timer.update()  # pyright: ignore
+    dt = _update_global_dt.g_timer.delta_time  # pyright: ignore

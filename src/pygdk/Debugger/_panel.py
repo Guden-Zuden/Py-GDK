@@ -58,9 +58,7 @@ class DebuggerPanel(_GUI.TabContainer):
 
         for source in sources:
             values = list(source.get_items())
-            self._source_keys.append(
-                tuple(source.get_key(value) for value in values)
-            )
+            self._source_keys.append(tuple(source.get_key(value) for value in values))
             items: list[_GUI.base.Element] = [
                 self._make_label(source, value) for value in values
             ]
@@ -89,11 +87,7 @@ class DebuggerPanel(_GUI.TabContainer):
         return _ValueLabel(value, source.format_item, self._wrap_width)
 
     def refresh(self, tab_index: int | None = None) -> None:
-        indices = (
-            range(len(self._sources))
-            if tab_index is None
-            else (tab_index,)
-        )
+        indices = range(len(self._sources)) if tab_index is None else (tab_index,)
         for index in indices:
             source = self._sources[index]
             values = list(source.get_items())

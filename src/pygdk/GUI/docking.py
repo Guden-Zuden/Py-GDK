@@ -14,12 +14,13 @@ def _set_geometry(gui_component: base.Element, pos: Vec2, size: Vec2) -> None:
 
 class DockingData:
     def __init__(
-            self,
-            gui_component: base.Element,
-            docking_direction: DockingDirection,
-            pos: Vec2,
-            current_width: int,
-            current_height: int) -> None:
+        self,
+        gui_component: base.Element,
+        docking_direction: DockingDirection,
+        pos: Vec2,
+        current_width: int,
+        current_height: int,
+    ) -> None:
         self.gui_component = gui_component
         self.docking_direction = docking_direction
 
@@ -45,17 +46,14 @@ class DockingData:
 
 class DockingData_End:
     def __init__(
-            self,
-            gui_component: base.Element,
-            pos: Vec2,
-            current_width: int,
-            current_height: int) -> None:
+        self,
+        gui_component: base.Element,
+        pos: Vec2,
+        current_width: int,
+        current_height: int,
+    ) -> None:
         self.gui_component = gui_component
-        _set_geometry(
-            gui_component,
-            pos,
-            Vec2(current_width, current_height)
-        )
+        _set_geometry(gui_component, pos, Vec2(current_width, current_height))
 
 
 class DockingManager:
@@ -68,9 +66,8 @@ class DockingManager:
         self.current_pos = Vec2(0, 0)
 
     def dock(
-            self,
-            gui_component: base.Element,
-            docking_direction: DockingDirection) -> None:
+        self, gui_component: base.Element, docking_direction: DockingDirection
+    ) -> None:
         if not isinstance(gui_component, base.Element):
             raise TypeError("gui_component must be a GUI Element")
         if not isinstance(docking_direction, DockingDirection):
@@ -86,7 +83,7 @@ class DockingManager:
                 docking_direction,
                 self.current_pos.copy(),
                 self.current_width,
-                self.current_height
+                self.current_height,
             )
             self.current_width -= width
             if docking_direction == DockingDirection.LEFT:
@@ -99,7 +96,7 @@ class DockingManager:
                 docking_direction,
                 self.current_pos.copy(),
                 self.current_width,
-                self.current_height
+                self.current_height,
             )
             self.current_height -= height
             if docking_direction == DockingDirection.TOP:
@@ -116,7 +113,7 @@ class DockingManager:
                 gui_component,
                 self.current_pos.copy(),
                 self.current_width,
-                self.current_height
+                self.current_height,
             )
         )
 
@@ -132,9 +129,6 @@ class DockingManager:
 
         for docking_data in previous_data:
             if isinstance(docking_data, DockingData):
-                self.dock(
-                    docking_data.gui_component,
-                    docking_data.docking_direction
-                )
+                self.dock(docking_data.gui_component, docking_data.docking_direction)
             elif isinstance(docking_data, DockingData_End):
                 self.fill(docking_data.gui_component)

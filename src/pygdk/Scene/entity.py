@@ -1,8 +1,4 @@
-from typing import (
-    Optional as _Optional,
-    Callable as _Callable,
-    Sequence as _Sequence
-)
+from typing import Optional as _Optional, Callable as _Callable, Sequence as _Sequence
 import pygame as _pg
 
 from ..base import *
@@ -15,21 +11,33 @@ from .. import event as _event
 from . import attachments as _attachments
 from . import collider as _collider
 
+
 class Entity(_base.EntityBase):
     def __init__(
-            self,
-            x: float, 
-            y: float,
-            width: float, 
-            height: float, 
-            movement_model: _attachments.MovementModelBase,
-            sprite: _sprite.Sprite, 
-            animator: _Optional[_animator.EAnimator] = None, 
-            collider: _Sequence[_collider.Collider] = (),
-            callback_col_enter: _Optional[_Callable] = None,
-            callback_col_stay: _Optional[_Callable] = None,
-            callback_col_leave: _Optional[_Callable] = None,) -> None:
-        super().__init__(x, y, width, height, movement_model, collider, callback_col_enter, callback_col_stay, callback_col_leave)
+        self,
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        movement_model: _attachments.MovementModelBase,
+        sprite: _sprite.Sprite,
+        animator: _Optional[_animator.EAnimator] = None,
+        collider: _Sequence[_collider.Collider] = (),
+        callback_col_enter: _Optional[_Callable] = None,
+        callback_col_stay: _Optional[_Callable] = None,
+        callback_col_leave: _Optional[_Callable] = None,
+    ) -> None:
+        super().__init__(
+            x,
+            y,
+            width,
+            height,
+            movement_model,
+            collider,
+            callback_col_enter,
+            callback_col_stay,
+            callback_col_leave,
+        )
         self.sprite = sprite
         self.animator = animator
 
@@ -46,8 +54,9 @@ class Entity(_base.EntityBase):
         self.sprite.draw(
             self.animator.get_index() if self.animator else 0,
             # *(self.pos - view_position),
-            round(screen_pos.x), round(screen_pos.y),
-            anchor=Anchor.BOTTOM
+            round(screen_pos.x),
+            round(screen_pos.y),
+            anchor=Anchor.BOTTOM,
         )
 
         if self.colliders and _profile.is_show_colliders:

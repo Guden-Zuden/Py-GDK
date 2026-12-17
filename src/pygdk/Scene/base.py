@@ -9,33 +9,26 @@ if TYPE_CHECKING:
     from . import collider as _collider
 
 import pygame as _pg
-from typing import (
-    Optional as _Optional,
-    Callable as _Callable,
-    Sequence as _Sequence
-)
-from functools import (
-    wraps as _wraps
-)
-from logging import (
-    getLogger as _getLogger
-)
+from typing import Optional as _Optional, Callable as _Callable, Sequence as _Sequence
+from functools import wraps as _wraps
+from logging import getLogger as _getLogger
 
 logger = _getLogger(__name__)
 
-class EntityBase():
+
+class EntityBase:
     def __init__(
-            self, 
-            x: float, 
-            y: float, 
-            width: float, 
-            height: float, 
-            movement_model: _Optional[_attachments.MovementModelBase] = None,
-            colliders: _Sequence[_collider.Collider] = (),
-            callback_col_enter: _Optional[_Callable[[EntityBase], None]] = None,
-            callback_col_stay: _Optional[_Callable[[EntityBase], None]] = None,
-            callback_col_leave: _Optional[_Callable[[EntityBase], None]] = None,
-            ) -> None:
+        self,
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        movement_model: _Optional[_attachments.MovementModelBase] = None,
+        colliders: _Sequence[_collider.Collider] = (),
+        callback_col_enter: _Optional[_Callable[[EntityBase], None]] = None,
+        callback_col_stay: _Optional[_Callable[[EntityBase], None]] = None,
+        callback_col_leave: _Optional[_Callable[[EntityBase], None]] = None,
+    ) -> None:
         self._timer = _Timer()
         self.pos = Vec2(x, y)
         self.velocity = Vec2(0, 0)
@@ -45,12 +38,18 @@ class EntityBase():
             self.movement_model = movement_model
         else:
             self.movement_model = _attachments.MovementModelMob(0, 0, 0)
-        
+
         self.colliders: list[_collider.Collider] = list(colliders)
 
-        self.callback_col_enter: _Optional[_Callable[[EntityBase], None]] = callback_col_enter
-        self.callback_col_stay: _Optional[_Callable[[EntityBase], None]] = callback_col_stay
-        self.callback_col_exit: _Optional[_Callable[[EntityBase], None]] = callback_col_leave
+        self.callback_col_enter: _Optional[_Callable[[EntityBase], None]] = (
+            callback_col_enter
+        )
+        self.callback_col_stay: _Optional[_Callable[[EntityBase], None]] = (
+            callback_col_stay
+        )
+        self.callback_col_exit: _Optional[_Callable[[EntityBase], None]] = (
+            callback_col_leave
+        )
 
     def update(self):
         self._timer.update()
@@ -59,8 +58,10 @@ class EntityBase():
             # self.movement_model.velocity = self.velocity
             self.movement_model.update()
             vel = self.movement_model.velocity
-            vel = self.movement_model.velocity.normalized * min(vel.distance(), self.movement_model.max_speed)
-        
+            vel = self.movement_model.velocity.normalized * min(
+                vel.distance(), self.movement_model.max_speed
+            )
+
         self._timer.reset()
 
     def draw(self, view_position: Vec2):
@@ -71,11 +72,11 @@ class EntityBase():
             raise Exception("No collider")
 
         return _pg.Rect(
-            self.pos.x - self.size.width/2, 
-            self.pos.y - self.size.height/2, 
-            self.size.width, 
-            self.size.height
-            )
+            self.pos.x - self.size.width / 2,
+            self.pos.y - self.size.height / 2,
+            self.size.width,
+            self.size.height,
+        )
 
     def make_collision(self, type: _collider.ColliderType) -> _collider.Collider:
         """
@@ -91,6 +92,7 @@ class EntityBase():
             collider: The created collider
         """
         from . import collider as _collider
+
         collider = _collider.Collider(self, type)
         self.colliders.append(collider)
         return collider
@@ -104,6 +106,7 @@ class EntityBase():
         #### Parameters
             other (EntityBase): The entity that this entity starts colliding with.
         """
+
         def decorator(func: _Callable):
             @_wraps(func)
             def wrapper(other: EntityBase):
@@ -124,6 +127,7 @@ class EntityBase():
         #### Parameters
             other (EntityBase): The entity that this entity is colliding with.
         """
+
         def decorator(func: _Callable):
             @_wraps(func)
             def wrapper(other: EntityBase):
@@ -144,6 +148,7 @@ class EntityBase():
         #### Parameters
             other (EntityBase): The entity that this entity ends colliding with.
         """
+
         def decorator(func: _Callable):
             @_wraps(func)
             def wrapper(other: EntityBase):
@@ -154,6 +159,7 @@ class EntityBase():
             return wrapper
 
         return decorator
+
 
 __all__ = [
     "EntityBase",

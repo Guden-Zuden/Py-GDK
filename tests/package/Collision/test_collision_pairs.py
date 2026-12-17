@@ -40,7 +40,7 @@ class TestCollisionPairs(unittest.TestCase):
         for index, col_a in enumerate(colliders):
             if not col_a.enabled:
                 continue
-            for col_b in colliders[index + 1:]:
+            for col_b in colliders[index + 1 :]:
                 if not col_b.enabled or col_a is col_b:
                     continue
                 if (
@@ -60,9 +60,7 @@ class TestCollisionPairs(unittest.TestCase):
                 colliders = []
                 for index in range(300):
                     x, y = (0, index * 40) if vertical else (index * 40, 0)
-                    colliders.append(
-                        self.make_collider(pygame.Rect(x, y, 20, 20))
-                    )
+                    colliders.append(self.make_collider(pygame.Rect(x, y, 20, 20)))
                 layer.attach(*colliders)
 
                 with patch.object(Detector, "detect", wraps=Detector.detect) as detect:

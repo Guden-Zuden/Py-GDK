@@ -12,22 +12,36 @@ from .. import profile as _profile
 from .. import colors as _colors
 from .scrollbar import (
     VerticalScrollBar as _VerticalScrollBar,
-    HorizontalScrollBar as _HorizontalScrollBar
-    )
-from .label import (
-    Label as _Label
+    HorizontalScrollBar as _HorizontalScrollBar,
 )
+from .label import Label as _Label
 from ..time import BenchMark as _BenchMark
 from .. import animator as _animator
 
 # TODO container bug: Item size is weird. When the cursor is on the item, can't scroll the container.
 
+
 class ContainerBase(_base.Element):
-    def __init__(self, u: float, v: float, width: float, height: float, background: _Optional[_base.Background] = None,
-                 padding = _profile.default_padding, items: _Optional[_Sequence[_base.Element]] = None, bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-                 lock_vertical_scroll = False, lock_horizontal_scroll = False,
-                 space: float = 0, border: _Optional[Border] = Border(0, _colors.WHITE), animator: _Optional[_animator.GAnimator] = None) -> None:
-        super().__init__(u, v, width, height, padding, border, animator)
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        background: _Optional[_base.Background] = None,
+        padding=_profile.default_padding,
+        items: _Optional[_Sequence[_base.Element]] = None,
+        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        lock_vertical_scroll=False,
+        lock_horizontal_scroll=False,
+        space: float = 0,
+        border: _Optional[Border] = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        super().__init__(
+            u, v, width, height, padding=padding, border=border, animator=animator
+        )
 
         self.background = background
         if items is not None:
@@ -82,7 +96,8 @@ class ContainerBase(_base.Element):
         self.set_dirty()
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         with _BenchMark(f"{self}.update:item.update()"):
             for item in self.items:
                 item.update()
@@ -108,10 +123,10 @@ class ContainerBase(_base.Element):
 
             # make scroll bar
             # u, v = _base._pos2uv(self.pos, self.size.width, self.size.height)
-            if (_vertical_scroll
-                    and self.v_scrollBar_obj is None):
+            if _vertical_scroll and self.v_scrollBar_obj is None:
                 self.v_scrollBar_obj = _VerticalScrollBar(
-                    0, 0, self.item_size, self.size, self.bar_style, self._padding)
+                    0, 0, self.item_size, self.size, self.bar_style, self._padding
+                )
                 self.v_scrollBar_obj.pos = Vec2(0, 0)
                 self.set_child(self.v_scrollBar_obj)
 
@@ -119,13 +134,13 @@ class ContainerBase(_base.Element):
                 if self.v_scrollBar_obj:
                     self.rm_child(self.v_scrollBar_obj)
                 self.v_scrollBar_obj = None
-                
-            if (_horizontal_scroll
-                    and self.h_scrollBar_obj is None):
+
+            if _horizontal_scroll and self.h_scrollBar_obj is None:
                 self.h_scrollBar_obj = _HorizontalScrollBar(
-                    0, 0, self.item_size, self.size, self.bar_style, self._padding)
+                    0, 0, self.item_size, self.size, self.bar_style, self._padding
+                )
                 self.h_scrollBar_obj.pos = Vec2(0, 0)
-                self.set_child(self.h_scrollBar_obj)   
+                self.set_child(self.h_scrollBar_obj)
             elif not _horizontal_scroll:
                 if self.h_scrollBar_obj:
                     self.rm_child(self.h_scrollBar_obj)
@@ -133,33 +148,36 @@ class ContainerBase(_base.Element):
 
             # background image position
             if self.background and self.background.isImage():
-                self.background.image.pos = Vec2(0,0)       # pyright: ignore
-                if self.background.image.size.width != self.size.width:     # pyright: ignore
-                    self.background.image.size.width = self.size.width      # pyright: ignore
-                if self.background.image.size.height != self.size.height:   # pyright: ignore
-                    self.background.image.size.height = self.size.height    # pyright: ignore
+                self.background.image.pos = Vec2(0, 0)  # pyright: ignore
+                if self.background.image.size.width != self.size.width:  # pyright: ignore
+                    self.background.image.size.width = self.size.width  # pyright: ignore
+                if self.background.image.size.height != self.size.height:  # pyright: ignore
+                    self.background.image.size.height = self.size.height  # pyright: ignore
                 with _BenchMark(f"{self}.update:background.image.resize_strict()"):
-                    self.background.image.resize_strict()   # pyright: ignore
+                    self.background.image.resize_strict()  # pyright: ignore
                 with _BenchMark(f"{self}.update:background.image.update()"):
-                    self.background.image.update()          # pyright: ignore
+                    self.background.image.update()  # pyright: ignore
 
             # update scrollbar member values and udpate them
             if self.v_scrollBar_obj:
-                self.v_scrollBar_obj.scroll_v = self.scroll_v # pyright: ignore
+                self.v_scrollBar_obj.scroll_v = self.scroll_v  # pyright: ignore
                 self.v_scrollBar_obj.update()
             if self.h_scrollBar_obj:
-                self.h_scrollBar_obj.scroll_h = self.scroll_h # pyright: ignore
+                self.h_scrollBar_obj.scroll_h = self.scroll_h  # pyright: ignore
                 self.h_scrollBar_obj.update()
-        
+
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
         if self.background and self.background.isColor():
             _pg.draw.rect(
-                self.surface, self.background.color,# pyright: ignore
-                _pg.Rect(0,0, *self.size))
+                self.surface,
+                self.background.color,  # pyright: ignore
+                _pg.Rect(0, 0, *self.size),
+            )
         elif self.background and self.background.isImage():
-            self.background.image.draw() # pyright: ignore
+            self.background.image.draw()  # pyright: ignore
         self.reset_dirty()
 
     def push_item(self, item: _base.Element):
@@ -189,35 +207,70 @@ class ContainerBase(_base.Element):
         self._calc_positions()
         self._calc_size()
 
-    def _calc_size(self): pass
-    def _calc_positions(self): pass
+    def _calc_size(self):
+        pass
+
+    def _calc_positions(self):
+        pass
+
 
 # containers
 class VerticalAlignContainer(ContainerBase):
-    def __init__(self, u: float, v: float, width: float, height: float, background: _Optional[Background] = None,
-                 padding = _profile.default_padding, items: _Optional[_Sequence[_base.Element]] = None, bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-                 lock_vertical_scroll = False, lock_horizontal_scroll = False,
-                 space: float = 0, alignment: Alignment = Alignment.LEFT, border: _Optional[Border] = Border(0, _colors.WHITE),
-                 animator: _Optional[_animator.GAnimator] = None) -> None:
-        super().__init__(u, v, width, height, background, padding, items, bar_style, lock_vertical_scroll, lock_horizontal_scroll, space, border, animator)
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        background: _Optional[Background] = None,
+        padding=_profile.default_padding,
+        items: _Optional[_Sequence[_base.Element]] = None,
+        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        lock_vertical_scroll=False,
+        lock_horizontal_scroll=False,
+        space: float = 0,
+        alignment: Alignment = Alignment.LEFT,
+        border: _Optional[Border] = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        super().__init__(
+            u,
+            v,
+            width,
+            height,
+            background=background,
+            padding=padding,
+            items=items,
+            bar_style=bar_style,
+            lock_vertical_scroll=lock_vertical_scroll,
+            lock_horizontal_scroll=lock_horizontal_scroll,
+            space=space,
+            border=border,
+            animator=animator,
+        )
         self.alignment = alignment
         self._calc_size()
         self._calc_positions()
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         super().update()
 
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
 
         for item in self.items:
             if item.pos.y + item.size.height > 0 and item.pos.y < self.size.height:
                 item.draw()
 
-        if self.v_scrollBar_obj: self.v_scrollBar_obj.draw()
-        if self.h_scrollBar_obj: self.h_scrollBar_obj.draw()
+        if self.v_scrollBar_obj:
+            self.v_scrollBar_obj.draw()
+        if self.h_scrollBar_obj:
+            self.h_scrollBar_obj.draw()
         self.reset_dirty()
 
     def _calc_size(self):
@@ -239,34 +292,66 @@ class VerticalAlignContainer(ContainerBase):
         for item in self.items:
             item.pos = Vec2(x + self.scroll_h, y + self.scroll_v)
             if self.alignment == Alignment.CENTER:
-                item.pos.x = self.size.width/2 - item.size.width/2
+                item.pos.x = self.size.width / 2 - item.size.width / 2
             elif self.alignment == Alignment.RIGHT:
                 item.pos.x = self.size.width - item.size.width - self._padding.right
             y += item.size.height + self.space
 
+
 class HorizontalAlignContainer(ContainerBase):
-    def __init__(self, u: float, v: float, width: float, height: float, background: _Optional[Background] = None,
-                 padding = _profile.default_padding, items: _Optional[_Sequence[_base.Element]] = None, bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-                 lock_vertical_scroll = False, lock_horizontal_scroll = False,
-                 space: float = 0, border: _Optional[Border] = Border(0, _colors.WHITE), animator: _Optional[_animator.GAnimator] = None) -> None:
-        super().__init__(u, v, width, height, background, padding, items, bar_style, lock_vertical_scroll, lock_horizontal_scroll, space, border, animator)
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        background: _Optional[Background] = None,
+        padding=_profile.default_padding,
+        items: _Optional[_Sequence[_base.Element]] = None,
+        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        lock_vertical_scroll=False,
+        lock_horizontal_scroll=False,
+        space: float = 0,
+        border: _Optional[Border] = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        super().__init__(
+            u,
+            v,
+            width,
+            height,
+            background=background,
+            padding=padding,
+            items=items,
+            bar_style=bar_style,
+            lock_vertical_scroll=lock_vertical_scroll,
+            lock_horizontal_scroll=lock_horizontal_scroll,
+            space=space,
+            border=border,
+            animator=animator,
+        )
         self._calc_size()
         self._calc_positions()
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         super().update()
 
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
 
         for item in self.items:
             if item.pos.x + item.size.width > 0 and item.pos.x < self.size.width:
                 item.draw()
 
-        if self.v_scrollBar_obj: self.v_scrollBar_obj.draw()
-        if self.h_scrollBar_obj: self.h_scrollBar_obj.draw()
+        if self.v_scrollBar_obj:
+            self.v_scrollBar_obj.draw()
+        if self.h_scrollBar_obj:
+            self.h_scrollBar_obj.draw()
 
     def _calc_size(self):
         self.item_size.width = 0
@@ -279,8 +364,7 @@ class HorizontalAlignContainer(ContainerBase):
         if len(self.items) != 0:
             self.item_size.height = max([item.size.height for item in self.items])
             baseline_offsets = [
-                (item, item._get_baseline_offset())
-                for item in self.items
+                (item, item._get_baseline_offset()) for item in self.items
             ]
             baseline_offsets = [
                 (item, offset)
@@ -290,8 +374,7 @@ class HorizontalAlignContainer(ContainerBase):
             if baseline_offsets:
                 baseline = max(offset for _, offset in baseline_offsets)
                 descent = max(
-                    item.size.height - offset
-                    for item, offset in baseline_offsets
+                    item.size.height - offset for item, offset in baseline_offsets
                 )
                 self.item_size.height = max(
                     self.item_size.height,
@@ -302,10 +385,7 @@ class HorizontalAlignContainer(ContainerBase):
         border_width = self._get_border_width()
         x = self._padding.left + border_width
         top = self._padding.top + border_width
-        baseline_offsets = [
-            item._get_baseline_offset()
-            for item in self.items
-        ]
+        baseline_offsets = [item._get_baseline_offset() for item in self.items]
         baseline = max(
             (offset for offset in baseline_offsets if offset is not None),
             default=None,
@@ -320,25 +400,55 @@ class HorizontalAlignContainer(ContainerBase):
 
 
 class GridContainer(ContainerBase):
-    def __init__(self, u: float, v: float, width: float, height: float, background: _Optional[Background] = None,
-                 grid_col: int = -1, grid_row: int = -1,
-                 padding = _profile.default_padding, items: _Optional[_Sequence[_base.Element]] = None, bar_style: _event.ScrollBarStyle = _profile.default_scrollbar_style,
-                 lock_vertical_scroll = False, lock_horizontal_scroll = False, 
-                 space: float = 0, border: _Optional[Border] = Border(0, _colors.WHITE), animator: _Optional[_animator.GAnimator] = None) -> None:
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        grid_col: int = -1,
+        grid_row: int = -1,
+        *,
+        background: _Optional[Background] = None,
+        padding=_profile.default_padding,
+        items: _Optional[_Sequence[_base.Element]] = None,
+        bar_style: _event.ScrollBarStyle = _profile.default_scrollbar_style,
+        lock_vertical_scroll=False,
+        lock_horizontal_scroll=False,
+        space: float = 0,
+        border: _Optional[Border] = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
         if grid_col < 1 or grid_row < 1:
             raise Exception("Invalid number. It must be more than 1.")
-        super().__init__(u, v, width, height, background, padding, items, bar_style, lock_vertical_scroll, lock_horizontal_scroll, space, border, animator)
+        super().__init__(
+            u,
+            v,
+            width,
+            height,
+            background=background,
+            padding=padding,
+            items=items,
+            bar_style=bar_style,
+            lock_vertical_scroll=lock_vertical_scroll,
+            lock_horizontal_scroll=lock_horizontal_scroll,
+            space=space,
+            border=border,
+            animator=animator,
+        )
         self.grid_col, self.grid_row = grid_col, grid_row
 
         self._calc_size()
         self._calc_positions()
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         super().update()
 
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
 
         _index = 0
@@ -347,26 +457,37 @@ class GridContainer(ContainerBase):
                 item.draw()
             _index += 1
 
-        if self.v_scrollBar_obj: self.v_scrollBar_obj.draw()
-        if self.h_scrollBar_obj: self.h_scrollBar_obj.draw()
+        if self.v_scrollBar_obj:
+            self.v_scrollBar_obj.draw()
+        if self.h_scrollBar_obj:
+            self.h_scrollBar_obj.draw()
 
     def _calc_size(self):
         def separate_items(_list: list, _n: int):
             return [_list[i : i + _n] for i in range(0, len(_list), _n)]
 
-        if len(self.items) == 0: return
+        if len(self.items) == 0:
+            return
         x_size = max(
             [
-                sum([obj.size.width for obj in h_objs]) + (len(h_objs) - 1) * self.space + self._padding.left + self._padding.right
+                sum([obj.size.width for obj in h_objs])
+                + (len(h_objs) - 1) * self.space
+                + self._padding.left
+                + self._padding.right
                 for h_objs in separate_items(self.items, self.grid_row)
             ]
         )
-        y_size = sum(
-            [
-                max([obj.size.height for obj in h_objs])
-                for h_objs in separate_items(self.items, self.grid_row)
-            ]
-        ) + (self.grid_col - 1) * self.space + self._padding.top + self._padding.bottom
+        y_size = (
+            sum(
+                [
+                    max([obj.size.height for obj in h_objs])
+                    for h_objs in separate_items(self.items, self.grid_row)
+                ]
+            )
+            + (self.grid_col - 1) * self.space
+            + self._padding.top
+            + self._padding.bottom
+        )
 
         self.item_size.width = x_size
         self.item_size.height = y_size
@@ -383,29 +504,53 @@ class GridContainer(ContainerBase):
                 # if item.pos.x + item.size.width > 0 and item.pos.x < self.size.width:
                 #     item.draw(self.surface)
                 if (_index + 1) % self.grid_row == 0:
-                    x = self._padding.left + border_width # reset
+                    x = self._padding.left + border_width  # reset
                     y += item.size.height + self.space
                 else:
                     x += item.size.width + self.space
 
                 _index += 1
 
-class TabContainer(_base.Element):
-    def __init__(self, u: float, v: float, width: float, height: float,
-                 tab_background: Background,
-                 selected_tab_background: Background,
-                 tabitems_background: _Optional[Background] = None,
-                 bar_style: ScrollBarStyle = _profile.default_scrollbar_style,
-                 tab_textAttributes: TextAttributes = _profile.default_textAttributes,
-                 tab_properties: list[TabProperty] = [],
-                 padding=_profile.default_padding, border: _Optional[_event.Border] = Border(0, _colors.WHITE),
-                 animator: _Optional[_animator.GAnimator] = None) -> None:
-        from . import ImageButton, Button, Label
-        super().__init__(u, v, width, height, padding, border, animator)
 
-        self.tab_background = tab_background
-        self.selected_tab_background = selected_tab_background
-        self.tabitems_background = tabitems_background
+class TabContainer(_base.Element):
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        tab_background: Background,
+        selected_tab_background: Background,
+        tabitems_background: _Optional[Background] = None,
+        bar_style: ScrollBarStyle = _profile.default_scrollbar_style,
+        tab_textAttributes: TextAttributes = _profile.default_textAttributes,
+        tab_properties: list[TabProperty] = [],
+        padding=_profile.default_padding,
+        border: _Optional[_event.Border] = Border(0, _colors.WHITE),
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        from . import ImageButton, Button, Label
+
+        super().__init__(
+            u, v, width, height, padding=padding, border=border, animator=animator
+        )
+
+        self.tab_background = (
+            tab_background
+            if tab_background is not None
+            else Background(Color(0, 0, 0, 0))
+        )
+        self.selected_tab_background = (
+            selected_tab_background
+            if selected_tab_background is not None
+            else Background(Color(0, 0, 0, 0))
+        )
+        self.tabitems_background = (
+            tabitems_background
+            if tabitems_background is not None
+            else Background(Color(0, 0, 0, 0))
+        )
         button_border = border if border is not None else Border(0, _colors.WHITE)
 
         tab_buttons: list[_base.Element] = []
@@ -413,15 +558,24 @@ class TabContainer(_base.Element):
             label = Label(0, 0, tab_property.name, tab_textAttributes, padding=padding)
             button_width = label.size.width + padding.left + padding.right
             button_height = label.size.height + padding.top + padding.bottom
-            callback = lambda tab=tab_property: self.on_click_tab(tab_properties.index(tab))
+            callback = lambda tab=tab_property: self.on_click_tab(
+                tab_properties.index(tab)
+            )
 
             if tab_background.isColor():
                 background_color = tab_background.color
                 if background_color is None:
                     raise ValueError("A color tab background must have a color")
                 tab_button = Button(
-                    0, 0, button_width, button_height, tab_property.name,
-                    tab_textAttributes, background_color, button_border, padding,
+                    0,
+                    0,
+                    button_width,
+                    button_height,
+                    text=tab_property.name,
+                    textAttributes=tab_textAttributes,
+                    color=background_color,
+                    border=button_border,
+                    padding=padding,
                     callback_clicked=callback,
                 )
             else:
@@ -429,44 +583,67 @@ class TabContainer(_base.Element):
                 if background_image is None:
                     raise ValueError("An image tab background must have an image")
                 tab_button = ImageButton(
-                    0, 0, button_width, tab_property.name,
-                    tab_textAttributes, copy.copy(background_image), button_border, padding,
+                    0,
+                    0,
+                    button_width,
+                    tab_property.name,
+                    tab_textAttributes,
+                    copy.copy(background_image),
+                    button_border,
+                    padding,
                     callback_clicked=callback,
                 )
             tab_buttons.append(tab_button)
 
-        tab_height = max(
-            (button.size.height for button in tab_buttons),
-            default=tab_textAttributes.FontSize,
-        ) + padding.top + padding.bottom
+        tab_height = (
+            max(
+                (button.size.height for button in tab_buttons),
+                default=tab_textAttributes.FontSize,
+            )
+            + padding.top
+            + padding.bottom
+        )
         self.HC_Tab = HorizontalAlignContainer(
-            0, 0, width, tab_height, tab_background, padding,
+            0,
+            0,
+            width,
+            tab_height,
+            tab_background,
+            padding,
             items=tab_buttons,
             bar_style=ScrollBarStyle(0),
-            lock_vertical_scroll=True)
+            lock_vertical_scroll=True,
+        )
         self.set_child(self.HC_Tab)
-        self.HC_Tab.pos = Vec2(0,0)
+        self.HC_Tab.pos = Vec2(0, 0)
 
         self.tab_properties = tab_properties
 
         self.current_tabIndex = 0
         self.VC_TabItems = VerticalAlignContainer(
-            u, v, width, height - self.HC_Tab.size.height, tabitems_background, padding,
+            u,
+            v,
+            width,
+            height - self.HC_Tab.size.height,
+            tabitems_background,
+            padding,
             self.tab_properties[self.current_tabIndex].items,
-            bar_style=bar_style
+            bar_style=bar_style,
         )
         self.set_child(self.VC_TabItems)
         self.VC_TabItems.pos = Vec2(0, self.HC_Tab.size.height)
         self._set_colors()
 
     def update(self) -> None:
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         self.HC_Tab.update()
         self.VC_TabItems.update()
         super().update()
-        
+
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
         self.HC_Tab.draw()
         self.VC_TabItems.draw()
@@ -480,6 +657,7 @@ class TabContainer(_base.Element):
 
     def _set_colors(self):
         from . import Button, ImageButton
+
         background_color = self.tab_background.color
         background_image = self.tab_background.image
         selected_color = self.selected_tab_background.color

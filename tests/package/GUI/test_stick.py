@@ -21,7 +21,11 @@ class TestElementStick(unittest.TestCase):
     @staticmethod
     def make_box(width, height):
         return GDK.GUI.Box(
-            0, 0, width, height, (70, 90, 110),
+            0,
+            0,
+            width,
+            height,
+            (70, 90, 110),
             GDK.Padding(0),
             GDK.Border(0, GDK.colors.WHITE),
         )
@@ -48,7 +52,10 @@ class TestElementStick(unittest.TestCase):
         follower = self.make_box(8, 6)
         follower.stick(target, GDK.Direction.BOTTOM)
 
-        with patch.object(GDK.profile, "width", 480), patch.object(GDK.profile, "height", 320):
+        with (
+            patch.object(GDK.profile, "width", 480),
+            patch.object(GDK.profile, "height", 320),
+        ):
             with patch.object(follower._frame, "update"):
                 follower.update()
             target_y = 320 / 2 + 320 / 2 * target.v - target.size.height / 2

@@ -4,28 +4,23 @@ from . import profile
 
 import pygame as _pygame
 import sys as _sys
-from enum import (
-    Flag as _Flag, 
-    Enum as _Enum,
-    auto as _auto
-    )
-from dataclasses import (
-    dataclass as _dataclass, 
-    field as _field
-    )
+from enum import Flag as _Flag, Enum as _Enum, auto as _auto
+from dataclasses import dataclass as _dataclass, field as _field
 from typing import (
-    Callable as _Callable, 
-    Any as _Any, 
+    Callable as _Callable,
+    Any as _Any,
     Self as _Self,
     Optional as _Optional,
     cast as _cast,
-    )
+)
 # TODO: Not complete yet. temporary.
+
 
 # ===== Permissions =====
 class InputPermission(_Flag):
     WASD = _auto()
     Arrows = _auto()
+
 
 # ===== Global value in this file =====
 pressedKeys: _pygame.key.ScancodeWrapper = _pygame.key.ScancodeWrapper()
@@ -33,18 +28,22 @@ pressedKeymods: int = 0
 # pressedMousebuttons: mouse.MouseButtonData = mouse.MouseButtonData(False, False, False, False, False)
 # mousePos: tuple[int, int] = (0, 0)
 
+
 def _updateKeyEvents():
     global pressedKeys, pressedKeymods
     pressedKeys = _pygame.key.get_pressed()
     pressedKeymods = _pygame.key.get_mods()
 
+
 def _updateMouseEvents():
     b = _pygame.mouse.get_pressed(5)
     mouse._pressedButton = mouse.MouseButtonData(b[0], b[1], b[2], b[3], b[4])
 
+
 def _updateMousePos():
     assert profile.window
     mouse._pos = profile.window.get_mousePos()
+
 
 # ===== Dataclasses =====
 @_dataclass
@@ -54,29 +53,33 @@ class KeyEventData:
     mods: int
 
     def isShift(self, optional: str | None = None):
-        if not self.pressed: return False
-        if optional == 'r':
+        if not self.pressed:
+            return False
+        if optional == "r":
             return self.mods & _pygame.KMOD_RSHIFT > 0
-        if optional == 'l':
+        if optional == "l":
             return self.mods & _pygame.KMOD_LSHIFT > 0
         return self.mods & _pygame.KMOD_SHIFT > 0
 
     def isCtrl(self, optional: str | None = None):
-        if not self.pressed: return False
-        if optional == 'r':
+        if not self.pressed:
+            return False
+        if optional == "r":
             return self.mods & _pygame.KMOD_RCTRL > 0
-        if optional == 'l':
+        if optional == "l":
             return self.mods & _pygame.KMOD_LCTRL > 0
         return self.mods & _pygame.KMOD_CTRL > 0
 
     def isAlt(self, optional: str | None = None):
-        if not self.pressed: return False
-        if optional == 'r':
+        if not self.pressed:
+            return False
+        if optional == "r":
             return self.mods & _pygame.KMOD_RALT > 0
-        if optional == 'l':
+        if optional == "l":
             return self.mods & _pygame.KMOD_LALT > 0
         return self.mods & _pygame.KMOD_ALT > 0
-    
+
+
 @_dataclass
 class KeyModData:
     flag: int
@@ -90,9 +93,11 @@ class KeyModData:
     def isAlt(self, optional: str | None = None):
         return self.flag & _pygame.KMOD_ALT
 
+
 # ===== Event =====
 
 from functools import update_wrapper as _update_wrapper
+
 
 class GDKEvent:
     def __init__(self, pygame_event: _pygame.event.Event) -> None:
@@ -402,6 +407,7 @@ def OnMousebuttonUp(button: mouse.MouseButtonType) -> _EventDecorator:
 def OnMousewheelScroll() -> _EventDecorator:
     return _event_decorator(EventManager.register_mousewheelscroll)
 
+
 class EventType(_Flag):
     OnUpdate = _auto()
     OnWindowResized = _auto()
@@ -434,13 +440,16 @@ class HandlerBase:
     func: EventCallable
     instances: list[_Any] = _field(default_factory=list, init=False)
 
+
 @_dataclass
 class Handler(HandlerBase):
     pass
 
+
 @_dataclass
 class KeyHandler(HandlerBase):
     key: int
+
 
 @_dataclass
 class MousebuttonHandler(HandlerBase):
@@ -459,6 +468,7 @@ class EventObject:
         instance = super().__new__(cls)
         EventManager.link_instance(instance)
         return instance
+
 
 class EventManager:
     _handlers: list[tuple[EventType, HandlerBase]] = []
@@ -600,11 +610,7 @@ class EventManager:
 
         for instance in tuple(handler.instances):
             event_func.func(instance, *args)
-            if (
-                args
-                and isinstance(args[-1], GDKEvent)
-                and args[-1].propagation_stopped
-            ):
+            if args and isinstance(args[-1], GDKEvent) and args[-1].propagation_stopped:
                 break
 
     @staticmethod
@@ -627,26 +633,31 @@ class EventManager:
                 if gdk_event.propagation_stopped:
                     break
 
+
 # ===== User Function ======
 def getKey(key_data: key.KeyType) -> KeyEventData:
     keyStatus = KeyEventData(key_data, pressedKeys[key_data.keyCode], pressedKeymods)
     return keyStatus
 
+
 def getMousePos() -> Vec2:
     return mouse._pos
+
 
 def getMousePressed() -> mouse.MouseButtonData:
     return mouse.get_pressed()
 
+
 def getMod():
     return KeyModData(_pygame.key.get_mods())
+
 
 # ===== Input producing like Movements =====
 class Input:
     vertical = 0
     horizontal = 0
     permission = InputPermission.Arrows | InputPermission.WASD
-    
+
     @staticmethod
     def update():
         Input.vertical = 0

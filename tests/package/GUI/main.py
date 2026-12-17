@@ -172,11 +172,18 @@ tabs = GDK.GUI.TabContainer(
     tab_properties=[
         GDK.TabProperty(
             "First",
-            [GDK.GUI.Label(0, 0, f"First tab content {index + 1}", text_style) for index in range(4)],
+            [
+                GDK.GUI.Label(0, 0, f"First tab content {index + 1}", text_style)
+                for index in range(4)
+            ],
         ),
         GDK.TabProperty(
             "Second",
-            [GDK.GUI.Button(0, 0, 180, 36, "Second tab button", text_style, color=(70, 100, 140))],
+            [
+                GDK.GUI.Button(
+                    0, 0, 180, 36, "Second tab button", text_style, color=(70, 100, 140)
+                )
+            ],
         ),
     ],
     padding=GDK.Padding(8),

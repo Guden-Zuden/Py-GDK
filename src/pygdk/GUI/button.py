@@ -1,8 +1,4 @@
-from typing import (
-    Callable as _Callable,
-    Any as _Any,
-    Optional as _Optional
-)
+from typing import Callable as _Callable, Any as _Any, Optional as _Optional
 
 from ..base import *
 from .. import profile as _profile
@@ -16,11 +12,33 @@ import pathlib as _pathlib
 import pygame as _pg
 from functools import wraps as _wraps
 
+
 class Button(_base.Element):
-    def __init__(self, u: float, v: float, width: float, height: float,
-                 text: str, textAttributes: TextAttributes = _profile.default_textAttributes, color: gdk_color = (0,0,0), border = _profile.default_border,
-                 padding = _profile.default_padding, callback_clicked: _Optional[_Callable] = None, animator: _Optional[_animator.GAnimator] = None) -> None:
-        super().__init__(u, v, width, height, padding, border, animator, FeedbackOption(True, True))
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        text: str,
+        textAttributes: TextAttributes = _profile.default_textAttributes,
+        color: gdk_color = (0, 0, 0),
+        border=_profile.default_border,
+        padding=_profile.default_padding,
+        callback_clicked: _Optional[_Callable] = None,
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        super().__init__(
+            u,
+            v,
+            width,
+            height,
+            padding=padding,
+            border=border,
+            animator=animator,
+            feedback_option=FeedbackOption(True, True),
+        )
         self._hover_feedback_color = Color(0, 0, 0, 51)
         self._click_feedback_color = Color(0, 0, 0, 102)
         self._hover_feedback_surface.fill(self._hover_feedback_color)
@@ -43,7 +61,8 @@ class Button(_base.Element):
         self.text_obj.uv = Vec2(0, 0)
 
     def update(self):
-        if not self.should_update(): return
+        if not self.should_update():
+            return
         super().update()
 
         if self._dirty:
@@ -61,35 +80,63 @@ class Button(_base.Element):
 
     def _get_baseline_offset(self) -> float:
         return (
-            (self.size.height - self.text_obj.size.height) / 2
-            + self.text_obj._get_baseline_offset()
-        )
+            self.size.height - self.text_obj.size.height
+        ) / 2 + self.text_obj._get_baseline_offset()
 
     def draw(self):
-        if not self.should_draw(): return
+        if not self.should_draw():
+            return
         super().draw()
         self.text_obj.draw()
         self.box_obj.draw()
         self.reset_dirty()
 
+
 class ImageButton(Button):
     from .. import profile
-    def __init__(self, u: float, v: float, width: float,
-                 text: str, textAttributes: TextAttributes = profile.default_textAttributes, image: _Optional[_Image] = None, border = profile.default_border,
-                 padding = profile.default_padding, callback_clicked: _Optional[_Callable] = None, animator: _Optional[_animator.GAnimator] = None, no_register = False) -> None:
-        if image is None: raise Exception("image is None.")
+
+    def __init__(
+        self,
+        u: float,
+        v: float,
+        width: float,
+        text: str,
+        *,
+        textAttributes: TextAttributes = profile.default_textAttributes,
+        image: _Optional[_Image] = None,
+        border=profile.default_border,
+        padding=profile.default_padding,
+        callback_clicked: _Optional[_Callable] = None,
+        animator: _Optional[_animator.GAnimator] = None,
+    ) -> None:
+        if image is None:
+            raise Exception("image is None.")
         self.image_obj = image
-        super().__init__(u, v, width, self.image_obj.size.height, text, textAttributes, (0,0,0,0), border, padding, callback_clicked, animator)
+        super().__init__(
+            u,
+            v,
+            width,
+            self.image_obj.size.height,
+            text,
+            textAttributes,
+            (0, 0, 0, 0),
+            border,
+            padding,
+            callback_clicked,
+            animator,
+        )
         super().set_child(self.image_obj)
         self.image_obj.uv = Vec2(0, 0)
 
     def update(self):
         super().update()
-        if self.should_update() == False: return
+        if self.should_update() == False:
+            return
         self.image_obj.update()
 
     def draw(self):
-        if self.should_draw() == False: return
+        if self.should_draw() == False:
+            return
         super().draw()
         self.image_obj.resize()
         self.image_obj.draw()

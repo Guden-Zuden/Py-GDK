@@ -21,7 +21,11 @@ class TestGUIDirtyFlags(unittest.TestCase):
     def setUp(self):
         GDK.mouse._pos = GDK.Vec2(10000, 10000)
         GDK.mouse._pressedButton = GDK.mouse.MouseButtonData(
-            False, False, False, False, False,
+            False,
+            False,
+            False,
+            False,
+            False,
         )
         GDK.GUI.base.Frame._reset_g_flag()
         self.button = GDK.GUI.Button(
@@ -39,7 +43,11 @@ class TestGUIDirtyFlags(unittest.TestCase):
     def tearDown(self):
         GDK.mouse._pos = GDK.Vec2(10000, 10000)
         GDK.mouse._pressedButton = GDK.mouse.MouseButtonData(
-            False, False, False, False, False,
+            False,
+            False,
+            False,
+            False,
+            False,
         )
         GDK.GUI.base.Frame._reset_g_flag()
 
@@ -54,8 +62,15 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
         def make_button(text):
             return GDK.GUI.Button(
-                0, 0, 48, 24, text, text_style,
-                color=(70, 90, 110), border=border, padding=padding,
+                0,
+                0,
+                48,
+                24,
+                text,
+                text_style,
+                color=(70, 90, 110),
+                border=border,
+                padding=padding,
             )
 
         elements = [
@@ -65,25 +80,49 @@ class TestGUIDirtyFlags(unittest.TestCase):
             make_button("Button"),
             GDK.GUI.Image(0, 0, image_path, 24, padding, border),
             GDK.GUI.ImageButton(
-                0, 0, 48, "ImageButton", text_style,
+                0,
+                0,
+                48,
+                "ImageButton",
+                text_style,
                 image=GDK.GUI.Image(0, 0, image_path, 24, padding, border),
                 border=border,
                 padding=padding,
             ),
             GDK.GUI.VerticalAlignContainer(
-                0, 0, 80, 48, items=[make_button("Vertical")],
-                padding=padding, border=border,
+                0,
+                0,
+                80,
+                48,
+                items=[make_button("Vertical")],
+                padding=padding,
+                border=border,
             ),
             GDK.GUI.HorizontalAlignContainer(
-                0, 0, 80, 48, items=[make_button("Horizontal")],
-                padding=padding, border=border,
+                0,
+                0,
+                80,
+                48,
+                items=[make_button("Horizontal")],
+                padding=padding,
+                border=border,
             ),
             GDK.GUI.GridContainer(
-                0, 0, 80, 48, grid_col=1, grid_row=1,
-                items=[make_button("Grid")], padding=padding, border=border,
+                0,
+                0,
+                80,
+                48,
+                grid_col=1,
+                grid_row=1,
+                items=[make_button("Grid")],
+                padding=padding,
+                border=border,
             ),
             GDK.GUI.TabContainer(
-                0, 0, 100, 72,
+                0,
+                0,
+                100,
+                72,
                 GDK.Background((50, 60, 70)),
                 GDK.Background((80, 90, 100)),
                 tab_textAttributes=text_style,
@@ -94,11 +133,17 @@ class TestGUIDirtyFlags(unittest.TestCase):
                 border=border,
             ),
             GDK.GUI.VerticalScrollBar(
-                0, 0, GDK.Vec2(120, 90), GDK.Vec2(60, 45),
+                0,
+                0,
+                GDK.Vec2(120, 90),
+                GDK.Vec2(60, 45),
                 padding=padding,
             ),
             GDK.GUI.HorizontalScrollBar(
-                0, 0, GDK.Vec2(120, 90), GDK.Vec2(60, 45),
+                0,
+                0,
+                GDK.Vec2(120, 90),
+                GDK.Vec2(60, 45),
                 padding=padding,
             ),
         ]
@@ -111,7 +156,11 @@ class TestGUIDirtyFlags(unittest.TestCase):
     def test_all_gui_elements_follow_dirty_draw_lifecycle(self):
         GDK.mouse._pos = GDK.Vec2(10000, 10000)
         GDK.mouse._pressedButton = GDK.mouse.MouseButtonData(
-            False, False, False, False, False,
+            False,
+            False,
+            False,
+            False,
+            False,
         )
 
         for element in self.create_all_gui_elements():
@@ -205,9 +254,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
             GDK.TextAttributes("consolas", 14, GDK.colors.WHITE),
             padding=GDK.Padding(2),
         )
-        toolbar.push_item(
-            GDK.ToolBarItemProperty("Menu", [("Action", lambda: None)])
-        )
+        toolbar.push_item(GDK.ToolBarItemProperty("Menu", [("Action", lambda: None)]))
         button = toolbar.HC_ToolBar.items[0]
 
         self.assertAlmostEqual(toolbar.pos.y, 0)
@@ -217,7 +264,11 @@ class TestGUIDirtyFlags(unittest.TestCase):
             button.size.height / 2,
         )
         GDK.mouse._pressedButton = GDK.mouse.MouseButtonData(
-            True, False, False, False, False,
+            True,
+            False,
+            False,
+            False,
+            False,
         )
         GDK.GUI.base.Frame._reset_g_flag()
         toolbar.update()
@@ -227,12 +278,18 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
     def test_scrollbar_thumb_tracks_content_scroll(self):
         vertical = GDK.GUI.VerticalScrollBar(
-            0, 0, GDK.Vec2(100, 300), GDK.Vec2(20, 60),
+            0,
+            0,
+            GDK.Vec2(100, 300),
+            GDK.Vec2(20, 60),
             GDK.ScrollBarStyle(width=4),
             GDK.Padding(0),
         )
         horizontal = GDK.GUI.HorizontalScrollBar(
-            0, 0, GDK.Vec2(300, 100), GDK.Vec2(60, 20),
+            0,
+            0,
+            GDK.Vec2(300, 100),
+            GDK.Vec2(60, 20),
             GDK.ScrollBarStyle(width=4),
             GDK.Padding(0),
         )
@@ -267,7 +324,11 @@ class TestGUIDirtyFlags(unittest.TestCase):
             40,
             items=[
                 GDK.GUI.Button(
-                    0, 0, 40, 20, f"Item {index}",
+                    0,
+                    0,
+                    40,
+                    20,
+                    f"Item {index}",
                     padding=GDK.Padding(0),
                 )
                 for index in range(4)
@@ -296,7 +357,10 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
         vertical_item = make_label("Vertical")
         vertical = GDK.GUI.VerticalAlignContainer(
-            0, 0, 100, 40,
+            0,
+            0,
+            100,
+            40,
             items=[vertical_item],
             padding=padding,
             border=None,
@@ -304,7 +368,10 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
         horizontal_item = make_label("Horizontal")
         horizontal = GDK.GUI.HorizontalAlignContainer(
-            0, 0, 100, 40,
+            0,
+            0,
+            100,
+            40,
             items=[horizontal_item],
             padding=padding,
             border=None,
@@ -312,7 +379,10 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
         grid_item = make_label("Grid")
         grid = GDK.GUI.GridContainer(
-            0, 0, 100, 40,
+            0,
+            0,
+            100,
+            40,
             grid_col=1,
             grid_row=1,
             items=[grid_item],

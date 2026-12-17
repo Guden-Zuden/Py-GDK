@@ -20,7 +20,11 @@ class TestDockingManager(unittest.TestCase):
     @staticmethod
     def make_box(width, height):
         return GDK.GUI.Box(
-            0, 0, width, height, (70, 90, 110),
+            0,
+            0,
+            width,
+            height,
+            (70, 90, 110),
             GDK.Padding(0),
             GDK.Border(0, GDK.colors.WHITE),
         )

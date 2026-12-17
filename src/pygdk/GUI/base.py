@@ -1,4 +1,5 @@
 """Normally, we import this file with wild card."""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 
@@ -8,18 +9,14 @@ from typing import (
     Optional as _Optional,
     Callable as _Callable,
     overload as _overload,
-    Annotated as _Annotated
-    )
-from functools import (
-    wraps as _wraps
+    Annotated as _Annotated,
 )
-from enum import (
-    Flag as _Flag,
-    auto as _auto
-)
+from functools import wraps as _wraps
+from enum import Flag as _Flag, auto as _auto
 import copy as _copy
 
 import logging as _logging
+
 logger = _logging.getLogger(__name__)
 
 from pygdk.animator import GAnimator
@@ -29,73 +26,97 @@ from .. import profile
 from .. import event, mouse
 from .. import colors
 from ..time import BenchMark as _BenchMark
+
 if _TYPE_CHECKING:
     from ..animator import GAnimator
+
 
 def _pos2uv(pos: Vec2, width: float, height: float) -> Vec2:
     u = (2 * pos.x - profile.width + width) / profile.width
     v = (2 * pos.y - profile.height + height) / profile.height
     return Vec2(u, v)
 
-def _pos2uv_elm(pos: Vec2, width: float, height: float, parent_width: float, parent_height: float) -> Vec2:
+
+def _pos2uv_elm(
+    pos: Vec2, width: float, height: float, parent_width: float, parent_height: float
+) -> Vec2:
     u = (2 * pos.x - parent_width + width) / parent_width
     v = (2 * pos.y - parent_height + height) / parent_height
     return Vec2(u, v)
 
+
 @_overload
 def _uv2pos(uv: tuple[float, float], width: float, height: float) -> Vec2: ...
 
-@_overload
-def _uv2pos(uv: tuple[float, float], width: float, height: float, anchor: Anchor) -> Vec2: ...
 
-def _uv2pos(uv: tuple[float, float], width: float, height: float, anchor: _Optional[Anchor] = None) -> Vec2:
+@_overload
+def _uv2pos(
+    uv: tuple[float, float], width: float, height: float, anchor: Anchor
+) -> Vec2: ...
+
+
+def _uv2pos(
+    uv: tuple[float, float],
+    width: float,
+    height: float,
+    anchor: _Optional[Anchor] = None,
+) -> Vec2:
     pos = Vec2(
-        profile.width/2 + profile.width/2 * uv[0] - width/2,
-        profile.height/2 + profile.height/2 * uv[1] - height/2
+        profile.width / 2 + profile.width / 2 * uv[0] - width / 2,
+        profile.height / 2 + profile.height / 2 * uv[1] - height / 2,
     )
     if anchor is None:
-        pass # do nothing
+        pass  # do nothing
     else:
         if anchor & Anchor.LEFT:
-            pos.x += width/2
+            pos.x += width / 2
         if anchor & Anchor.RIGHT:
-            pos.x -= width/2
+            pos.x -= width / 2
         if anchor & Anchor.TOP:
-            pos.y += height/2
+            pos.y += height / 2
         if anchor & Anchor.BOTTOM:
-            pos.y -= height/2
+            pos.y -= height / 2
 
     return pos
+
 
 def _uv2pos_elm(
-        uv: tuple[float, float], 
-        width: float, height: float, 
-        parent_width: float, parent_height: float, 
-        anchor: _Optional[Anchor] = None
-        ) -> Vec2:
+    uv: tuple[float, float],
+    width: float,
+    height: float,
+    parent_width: float,
+    parent_height: float,
+    anchor: _Optional[Anchor] = None,
+) -> Vec2:
     pos = Vec2(
-        parent_width/2 + parent_width/2 * uv[0] - width/2,
-        parent_height/2 + parent_height/2 * uv[1] - height/2)
+        parent_width / 2 + parent_width / 2 * uv[0] - width / 2,
+        parent_height / 2 + parent_height / 2 * uv[1] - height / 2,
+    )
     if anchor is None:
-        pass # do nothing
+        pass  # do nothing
     else:
         if anchor & Anchor.LEFT:
-            pos.x += width/2
+            pos.x += width / 2
         if anchor & Anchor.RIGHT:
-            pos.x -= width/2
+            pos.x -= width / 2
         if anchor & Anchor.TOP:
-            pos.y += height/2
+            pos.y += height / 2
         if anchor & Anchor.BOTTOM:
-            pos.y -= height/2
+            pos.y -= height / 2
 
     return pos
+
 
 def _updateMouseStatus():
     from . import Button, ImageButton, LinkLabel
-    if Frame.g_hovering and isinstance(Frame.g_hovering.element, (Button, ImageButton, LinkLabel)):
+
+    if Frame.g_hovering and isinstance(
+        Frame.g_hovering.element, (Button, ImageButton, LinkLabel)
+    ):
         _pg.mouse.set_cursor(_pg.SYSTEM_CURSOR_HAND)
     else:
         _pg.mouse.set_cursor(_pg.SYSTEM_CURSOR_ARROW)
+
 
 class Element:
     """
@@ -111,19 +132,22 @@ class Element:
         pos: Vec2(x, y)
         size: Vec2(width, height)
     """
+
     def __init__(
-            self, 
-            u: float, 
-            v: float, 
-            width: float, 
-            height: float,
-            padding: Padding, 
-            border: _Optional[Border] = None, 
-            animator: _Optional["GAnimator"] = None,
-            feedback_option: _Optional[FeedbackOption] = None,
-            anchor: Anchor = Anchor.CENTER) -> None:
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        padding: Padding,
+        border: _Optional[Border] = None,
+        animator: _Optional["GAnimator"] = None,
+        feedback_option: _Optional[FeedbackOption] = None,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
         self._frame = Frame(self)
-        
+
         self._uv = Vec2(u, v)
         self._pos = _uv2pos((u, v), width, height)
         self._size = Vec2(width, height)
@@ -145,8 +169,6 @@ class Element:
         self._stick_target_layout_signature: _Optional[tuple[object, ...]] = None
         self._stick_parent_layout_signature: _Optional[tuple[object, ...]] = None
 
-        # TODO: hovered, --clicked-- pressed and focused states should be implemented?
-        
         # properties
         self.visible = True
 
@@ -173,7 +195,9 @@ class Element:
         Keep this element positioned relative to target.
         """
         if target is self or self in target.get_parents():
-            raise ValueError("An element cannot stick to itself or one of its children.")
+            raise ValueError(
+                "An element cannot stick to itself or one of its children."
+            )
 
         current: _Optional[Element] = target
         visited: set[Element] = set()
@@ -267,10 +291,11 @@ class Element:
 
     def should_update(self) -> bool:
         """if visible is true"""
-        return (self.visible)
+        return self.visible
 
     def update(self) -> None:
-        if self.visible == False: return
+        if self.visible == False:
+            return
 
         self._frame.update()
         self.on_update()
@@ -282,43 +307,65 @@ class Element:
 
     def should_draw(self) -> bool:
         """if visible and dirty flag is true"""
-        return ((self.visible and self._dirty)
-                 or self.size.get_dirty())
+        return (self.visible and self._dirty) or self.size.get_dirty()
 
     def draw(self) -> None:
         """
         #### Description
             Draw on self.surface
         """
-        if self.visible == False: return
-        if self.should_draw() == False: return
+        if self.visible == False:
+            return
+        if self.should_draw() == False:
+            return
 
         self.create_surface()
-        self.surface.fill((0,0,0,0))
+        self.surface.fill((0, 0, 0, 0))
         self.on_draw()
 
         if self._border and self._border.width > 0:
             width = int(self._border.width)
             if width > 0:
                 if self._border.type == BorderType.INSIDE:
-                    _pg.draw.rect(self.border_surface,
-                                  self._border.color,
-                                  (self._border.width, self._border.width, self.size.width, self.size.height),
-                                  width)
+                    _pg.draw.rect(
+                        self.border_surface,
+                        self._border.color,
+                        (
+                            self._border.width,
+                            self._border.width,
+                            self.size.width,
+                            self.size.height,
+                        ),
+                        width,
+                    )
                 elif self._border.type == BorderType.CENTER:
-                    _pg.draw.rect(self.border_surface,
-                                  self._border.color,
-                                  (self._border.width/2, self._border.width/2, self.size.width + self._border.width, self.size.height + self._border.width),
-                                  width)
+                    _pg.draw.rect(
+                        self.border_surface,
+                        self._border.color,
+                        (
+                            self._border.width / 2,
+                            self._border.width / 2,
+                            self.size.width + self._border.width,
+                            self.size.height + self._border.width,
+                        ),
+                        width,
+                    )
                 elif self._border.type == BorderType.OUTSIDE:
-                    _pg.draw.rect(self.border_surface,
-                                  self._border.color,
-                                  (0, 0, self.size.width + self._border.width*2, self.size.height + self._border.width * 2),
-                                  width)
+                    _pg.draw.rect(
+                        self.border_surface,
+                        self._border.color,
+                        (
+                            0,
+                            0,
+                            self.size.width + self._border.width * 2,
+                            self.size.height + self._border.width * 2,
+                        ),
+                        width,
+                    )
         logger.debug(f"Drawn: %s", self)
 
     def should_flush(self):
-        return (self.visible)
+        return self.visible
 
     def _get_baseline_offset(self) -> _Optional[float]:
         return None
@@ -326,7 +373,7 @@ class Element:
     def _flush_into(self, surface: _pg.Surface, parent_pos: Vec2):
         if not self.should_flush():
             return
-        
+
         pos = parent_pos + self._pos
 
         # save previous clip
@@ -335,10 +382,7 @@ class Element:
         try:
             surface.blit(self.surface, pos.tuple)
 
-            own_rect = _pg.Rect(
-                *pos.tuple,
-                *self.size
-            )
+            own_rect = _pg.Rect(*pos.tuple, *self.size)
             surface.set_clip(pre_clip.clip(own_rect))
 
             for child in self.children:
@@ -360,7 +404,8 @@ class Element:
             Call with no arguments.
         """
         assert profile.window
-        if not self.should_flush(): return
+        if not self.should_flush():
+            return
 
         if surface is not None:
             self._flush_into(surface, Vec2(0, 0))
@@ -368,14 +413,14 @@ class Element:
 
         abs_pos = self.abs_pos
         if self.anchor & Anchor.LEFT:
-            abs_pos.x += self.size.width/2
+            abs_pos.x += self.size.width / 2
         if self.anchor & Anchor.RIGHT:
-            abs_pos.x -= self.size.width/2
+            abs_pos.x -= self.size.width / 2
         if self.anchor & Anchor.TOP:
-            abs_pos.y += self.size.height/2
+            abs_pos.y += self.size.height / 2
         if self.anchor & Anchor.BOTTOM:
-            abs_pos.y -= self.size.height/2
-        
+            abs_pos.y -= self.size.height / 2
+
         if surface is None:
             # final draw
             self.output_surface.fill((0, 0, 0, 0))
@@ -396,7 +441,8 @@ class Element:
 
             if self._border:
                 profile.window.surface.blit(
-                    self.border_surface, (abs_pos - self._border.width).tuple)
+                    self.border_surface, (abs_pos - self._border.width).tuple
+                )
 
     def create_surface(self):
         """
@@ -407,11 +453,13 @@ class Element:
             The border drawing position depends on the border type.
         """
         if self._border:
-            self.border_surface = _pg.Surface((self.size + self._border.width*2).tuple, _pg.SRCALPHA)
-        
+            self.border_surface = _pg.Surface(
+                (self.size + self._border.width * 2).tuple, _pg.SRCALPHA
+            )
+
         if self._border and self._border.type == BorderType.INSIDE:
             self.surface = _pg.Surface(self.size.tuple, _pg.SRCALPHA)
-        else: # no border, center and outside border
+        else:  # no border, center and outside border
             self.surface = _pg.Surface(self.size.tuple, _pg.SRCALPHA)
 
         self.output_surface = self.surface.copy()
@@ -426,8 +474,7 @@ class Element:
         logger.debug(f"Surface was created: %s", self)
 
     def collide_pos(self, pos: Vec2):
-        return self.surface.get_rect().move(self.abs_pos.tuple)\
-                .collidepoint(pos.tuple)
+        return self.surface.get_rect().move(self.abs_pos.tuple).collidepoint(pos.tuple)
 
     def set_dirty(self):
         """(core)Call after changing some attributes."""
@@ -484,7 +531,6 @@ class Element:
 
         return decorator
 
-
     def OnHovered(self):
         def decorator(func: _Callable):
             @_wraps(func)
@@ -518,13 +564,14 @@ class Element:
 
             self.callback_clicked = wrapper
             return wrapper
-        
+
         return decorator
 
     # properties
     @property
     def uv(self):
         return self._uv
+
     @uv.setter
     def uv(self, value: Vec2):
         """
@@ -537,9 +584,11 @@ class Element:
         else:
             self._pos = _uv2pos(value.tuple, *self.size)
         self.set_dirty()
+
     @property
     def u(self):
         return self._uv.x
+
     @u.setter
     def u(self, value: float):
         """
@@ -548,13 +597,15 @@ class Element:
         """
         self._uv.x = value
         if issubclass(type(self.parent), Element):
-            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size) # pyright: ignore
+            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore
         else:
             self._pos = _uv2pos(self.uv.tuple, *self.size)
         self.set_dirty()
+
     @property
     def v(self):
         return self._uv.y
+
     @v.setter
     def v(self, value: float):
         """
@@ -563,7 +614,7 @@ class Element:
         """
         self._uv.y = value
         if issubclass(type(self.parent), Element):
-            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size) # pyright: ignore
+            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore
         else:
             self._pos = _uv2pos(self.uv.tuple, *self.size)
         self.set_dirty()
@@ -571,6 +622,7 @@ class Element:
     @property
     def pos(self):
         return self._pos
+
     @pos.setter
     def pos(self, value: Vec2):
         self._pos = value.copy()
@@ -579,7 +631,7 @@ class Element:
         else:
             self._uv = _pos2uv(value, *self.size)
         self.set_dirty()
-        
+
     @property
     def abs_pos(self):
         """Read-only"""
@@ -591,6 +643,7 @@ class Element:
     @property
     def size(self):
         return self._size
+
     @size.setter
     def size(self, value: Vec2):
         self._size = value.copy()
@@ -600,6 +653,7 @@ class Element:
     @property
     def anchor(self):
         return self._anchor
+
     @anchor.setter
     def anchor(self, value: Anchor):
         self._anchor = value
@@ -620,6 +674,7 @@ class Element:
     def set_padding(self, padding: Padding):
         self._padding = padding
         self.set_dirty()
+
     def set_border(self, border: Border):
         self._border = border
         self.set_dirty()
@@ -628,16 +683,20 @@ class Element:
     def set_child(self, element: Element):
         self.children.append(element)
         element.parent = self
+
     def rm_child(self, element: Element):
         self.children.remove(element)
         element.parent = None
+
 
 class Frame(event.EventObject):
     """
     Frame manages mouse events and other events.
     """
+
     _event_phase = event.EventPhase.Element
     g_hovering: _Optional[Frame] = None
+
     @staticmethod
     def _reset_g_flag():
         Frame.g_hovering = None
@@ -648,12 +707,13 @@ class Frame(event.EventObject):
         self.clicking = False
 
     def update(self):
-        last_hovering = self.hovering # for enter and leave detecting
+        last_hovering = self.hovering  # for enter and leave detecting
 
         self.hovering = False
         self.clicking = False
 
-        if Frame.g_hovering: return
+        if Frame.g_hovering:
+            return
         if self.element.collide_pos(mouse.get_pos()):
             Frame.g_hovering = self
             self.hovering = True
@@ -671,7 +731,8 @@ class Frame(event.EventObject):
 
     @event.OnUpdate()
     def on_update(self):
-        if Frame.g_hovering is not self: return
+        if Frame.g_hovering is not self:
+            return
         if self.element.callback_hovered:
             self.element.callback_hovered()
 
@@ -684,14 +745,19 @@ class Frame(event.EventObject):
         If a scrollable element has scrolling locked, the event is passed
         to its parent instead.
         """
-        if Frame.g_hovering is not self: return
+        if Frame.g_hovering is not self:
+            return
         element: _Optional[Element] = self.element
         is_shift = event.getMod().isShift()
 
         while element is not None:
             if element.callback_mousewheelscrolled:
-                if (is_shift == False and getattr(element, "lock_vertical_scroll", False)
-                    or is_shift == True and getattr(element, "lock_horizontal_scroll", False)):
+                if (
+                    is_shift == False
+                    and getattr(element, "lock_vertical_scroll", False)
+                    or is_shift == True
+                    and getattr(element, "lock_horizontal_scroll", False)
+                ):
                     parent = element.parent
                     element = parent if isinstance(parent, Element) else None
                     continue
@@ -704,12 +770,14 @@ class Frame(event.EventObject):
 
     @event.OnMousebuttonDown(mouse.left)
     def on_mousebuttondown(self, e):
-        if Frame.g_hovering is not self: return
+        if Frame.g_hovering is not self:
+            return
         e.stop_propagation()
 
     @event.OnMousebuttonUp(mouse.left)
     def on_mousebuttonup(self, e):
-        if Frame.g_hovering is not self: return
+        if Frame.g_hovering is not self:
+            return
         if self.element.callback_clicked:
             self.element.callback_clicked()
         e.stop_propagation()
@@ -717,13 +785,18 @@ class Frame(event.EventObject):
 
 class PanelBase(Element):
     """Not implemented yet."""
+
     def __init__(
-            self, 
-            u: float, 
-            v: float, 
-            width: float, 
-            height: float, 
-            padding: profile.Padding, 
-            border: profile.Border, 
-            animator: GAnimator | None = None) -> None:
-        super().__init__(u, v, width, height, padding, border, animator)
+        self,
+        u: float,
+        v: float,
+        width: float,
+        height: float,
+        *,
+        padding: profile.Padding = profile.default_padding,
+        border: profile.Border = profile.default_border,
+        animator: GAnimator | None = None,
+    ) -> None:
+        super().__init__(
+            u, v, width, height, padding=padding, border=border, animator=animator
+        )

@@ -11,6 +11,7 @@ from . import Window
 import pygame as _pg
 import sys as _sys
 
+
 def init():
     _pg.init()
     _pg.mixer.init()
@@ -19,15 +20,23 @@ def init():
     profile.default_font = _pg.font.Font(None, profile.default_fontsize)
 
     flags = _pg.RESIZABLE if profile.resizable else 0
-    profile.window = Window(profile.title, profile.window_width, profile.window_height, profile.width, profile.height)
+    profile.window = Window(
+        profile.title,
+        profile.window_width,
+        profile.window_height,
+        profile.width,
+        profile.height,
+    )
     profile.window.window.resizable = profile.resizable
-    
+
+
 def recreate_surface(width: int, height: int):
     assert profile.window
     profile.width = width
     profile.height = height
     profile.window.recreate_surface(width, height)
     print("recreated")
+
 
 def run():
     assert profile.window is not None
@@ -66,10 +75,10 @@ def run():
                 layer.LayerManager.draw()
 
             with time.BenchMark("final draw"):
-
                 profile.window.draw()
 
             profile.clock.tick(profile.fps)
+
 
 def exit():
     _pg.quit()

@@ -1,4 +1,5 @@
 """Normally, we import this file with wild card."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -19,23 +20,32 @@ from . import colors
 
 type gdk_color = _pg.Color | tuple[int, int, int, int] | tuple[int, int, int]
 
+
 class NullSurface(_pg.Surface): ...
+
 
 # definition position type
 class Vec2:
     def __init__(self, x: int | float = 0, y: int | float = 0) -> None:
         from . import GUI as _GUI
+
         self._x, self._y = x, y
         self._sync_components: list[_GUI.base.GUIBase] = []
         self._dirty = False
 
-    def _set_dirty(self): self._dirty = True
-    def get_dirty(self): return self._dirty
-    def reset_dirty(self): self._dirty = False
+    def _set_dirty(self):
+        self._dirty = True
+
+    def get_dirty(self):
+        return self._dirty
+
+    def reset_dirty(self):
+        self._dirty = False
 
     @property
     def x(self):
         return self._x
+
     @x.setter
     def x(self, value):
         self._x = value
@@ -44,6 +54,7 @@ class Vec2:
     @property
     def y(self):
         return self._y
+
     @y.setter
     def y(self, value):
         self._y = value
@@ -52,6 +63,7 @@ class Vec2:
     @property
     def width(self):
         return self.x
+
     @width.setter
     def width(self, value):
         self.x = value
@@ -59,6 +71,7 @@ class Vec2:
     @property
     def height(self):
         return self.y
+
     @height.setter
     def height(self, value):
         self.y = value
@@ -69,8 +82,9 @@ class Vec2:
 
     @property
     def normalized(self):
-        distance = (self.x ** 2 + self.y ** 2) ** (1/2)
-        if distance == 0: return self
+        distance = (self.x**2 + self.y**2) ** (1 / 2)
+        if distance == 0:
+            return self
         return self / abs(distance)
 
     def __neg__(self) -> Vec2:
@@ -83,7 +97,7 @@ class Vec2:
             return Vec2(self.x + other.x, self.y + other.y)
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
-    
+
     def __sub__(self, other: Vec2 | float | int) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x - other, self.y - other)
@@ -91,7 +105,7 @@ class Vec2:
             return Vec2(self.x - other.x, self.y - other.y)
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
-    
+
     def __mul__(self, other: Vec2 | float | int) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x * other, self.y * other)
@@ -99,7 +113,7 @@ class Vec2:
             return Vec2(self.x * other.x, self.y * other.y)
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
-    
+
     def __truediv__(self, other: Vec2 | float | int) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x / other, self.y / other)
@@ -110,23 +124,24 @@ class Vec2:
 
     def __abs__(self) -> Vec2:
         return Vec2(abs(self.x), abs(self.y))
-    
+
     def __str__(self) -> str:
         return f"x: {self.x} y: {self.y}"
-    
+
     def __iter__(self):
         yield self.x
         yield self.y
-    
+
     def normalize(self):
         self.x, self.y = self.normalized.x, self.normalized.y
 
     def distance(self) -> float:
-        v = (self.x ** 2 + self.y ** 2) ** (1/2)
+        v = (self.x**2 + self.y**2) ** (1 / 2)
         return v
 
     def copy(self) -> Vec2:
         return Vec2(self.x, self.y)
+
 
 class Padding:
     @overload
@@ -138,7 +153,9 @@ class Padding:
     def __init__(self, vertical: float, horizontal: float, /) -> None: ...
 
     @overload
-    def __init__(self, left: float, top: float, right: float, bottom: float, /) -> None: ...
+    def __init__(
+        self, left: float, top: float, right: float, bottom: float, /
+    ) -> None: ...
 
     def __init__(self, *args):
         if len(args) == 0:
@@ -156,23 +173,27 @@ class Padding:
         else:
             raise TypeError("Padding() takes 0, 1, 2, or 4 arguments.")
 
+
 class Alignment(_Enum):
     LEFT = 1
     CENTER = 2
     RIGHT = 3
 
+
 class Color(_pg.Color): ...
+
 
 class Direction(_Flag):
     # top bottom left right
-    TOP         = 0b1000
-    BOTTOM      = 0b0100
-    LEFT        = 0b0010
-    RIGHT       = 0b0001
-    LEFTTOP     = 0b1010
-    RIGHTTOP    = 0b1001
-    LEFTBOTTOM  = 0b0110
+    TOP = 0b1000
+    BOTTOM = 0b0100
+    LEFT = 0b0010
+    RIGHT = 0b0001
+    LEFTTOP = 0b1010
+    RIGHTTOP = 0b1001
+    LEFTBOTTOM = 0b0110
     RIGHTBOTTOM = 0b0101
+
 
 class DockingDirection(_Enum):
     TOP = 1
@@ -180,22 +201,25 @@ class DockingDirection(_Enum):
     LEFT = 3
     RIGHT = 4
 
+
 class Anchor(_Flag):
     # top bottom left right
-    CENTER      = 0b0000
-    TOP         = 0b1000
-    BOTTOM      = 0b0100
-    LEFT        = 0b0010
-    RIGHT       = 0b0001
-    LEFTTOP     = 0b1010
-    RIGHTTOP    = 0b1001
-    LEFTBOTTOM  = 0b0110
+    CENTER = 0b0000
+    TOP = 0b1000
+    BOTTOM = 0b0100
+    LEFT = 0b0010
+    RIGHT = 0b0001
+    LEFTTOP = 0b1010
+    RIGHTTOP = 0b1001
+    LEFTBOTTOM = 0b0110
     RIGHTBOTTOM = 0b0101
 
+
 class BorderType(_Enum):
-    INSIDE  = 1
-    CENTER  = 2
+    INSIDE = 1
+    CENTER = 2
     OUTSIDE = 3
+
 
 class Border:
     """
@@ -207,20 +231,24 @@ class Border:
         - "center"(default): draw center (resized border surface by width/2)
         - "outside": draw outside (resized border surface by width)
     """
+
     def __init__(
-            self,
-            width: float,
-            color: gdk_color,
-            border_type: BorderType = BorderType.CENTER) -> None:
+        self,
+        width: float,
+        color: gdk_color,
+        border_type: BorderType = BorderType.CENTER,
+    ) -> None:
         self.width = width
         self.color = color if type(color) is Color else Color(*color)
         self.type = border_type
+
 
 @dataclass
 class FeedbackOption:
     hover: bool = False
     click: bool = False
-    
+
+
 @dataclass
 class TextAttributes:
     Font: str
@@ -237,13 +265,12 @@ class TextAttributes:
 
     def getFontStyle(self):
         from . import profile
-        return (
-            self.Font, self.FontSize, self.Bold, self.Italic
-        )
+
+        return (self.Font, self.FontSize, self.Bold, self.Italic)
+
     def getTextColors(self):
-        return (
-            self.TextColor, self.BackGroundColor
-        )
+        return (self.TextColor, self.BackGroundColor)
+
 
 @dataclass
 class ScrollBarStyle:
@@ -251,8 +278,10 @@ class ScrollBarStyle:
     color: gdk_color = colors.WHITE
     rounded: bool = False
 
+
 class Background:
     from .GUI import Image
+
     @overload
     def __init__(self, color: gdk_color) -> None: ...
 
@@ -262,32 +291,38 @@ class Background:
     # @overload
     # def __init__(self, color: tuple[int, int, int]) -> None: ...
 
-    def __init__(self, *args) -> None: # pyright: ignore
+    def __init__(self, *args) -> None:  # pyright: ignore
         from .GUI import Image
+
         if isinstance(args[0], (_pg.Color, tuple)):
             self.color = args[0]
             self.image = None
         elif isinstance(args[0], Image):
-            self.color = None   
-            self.image = copy.copy(args[0]) # 位置調整は各GUIオブジェクトに任せる
+            self.color = None
+            self.image = copy.copy(args[0])  # 位置調整は各GUIオブジェクトに任せる
         else:
             raise TypeError("Unexcepted Type!")
 
     def isColor(self):
         return self.image is None
+
     def isImage(self):
         return self.color is None
+
 
 @dataclass
 class TabProperty:
     from . import GUI as _GUI
+
     name: str
     items: list[_GUI.base.Element]
+
 
 @dataclass
 class ToolBarItemProperty:
     name: str
     pulldown_menu_items: list[tuple[str, Callable]]
+
 
 # Colliders
 class ColliderType(_Enum):
@@ -313,6 +348,5 @@ __all__ = [
     "Background",
     "TabProperty",
     "ToolBarItemProperty",
-
     "ColliderType",
 ]

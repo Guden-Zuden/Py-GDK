@@ -11,7 +11,7 @@ from .base import (
     Border,
     ScrollBarStyle,
     colors,
-    Optional
+    Optional,
 )
 from .window import Window
 
@@ -53,15 +53,17 @@ is_show_gui_positions: bool = False
 is_show_colliders: bool = False
 
 import pathlib
+
 _directory = pathlib.Path(__file__).parent
 
 import ctypes as _ctypes
+
 SPI_GETSCROLLLINES = 0x0068
 lines = _ctypes.c_uint()
 _success = _ctypes.windll.user32.SystemParametersInfoW(
     SPI_GETSCROLLLINES, 0, _ctypes.byref(lines), 0
 )
-lines_per_scroll = lines.value*32 if _success else 3*32
+lines_per_scroll = lines.value * 32 if _success else 3 * 32
 
 
 __all__ = [

@@ -1,15 +1,13 @@
 from typing import Any
 
 import pygame as _pg
-from enum import (
-    Enum as _Enum,
-    auto as _auto
-)
+from enum import Enum as _Enum, auto as _auto
 
 from ..base import *
 from . import base as _base
 from . import entity as _entity
 from .. import time as _time
+
 
 class Collider:
     """
@@ -20,55 +18,65 @@ class Collider:
         - `collider_type`: There are types: SOLID, TRIGGER.
         - `enabled`: Whether enables colliding.
     """
+
     def __init__(
-            self, 
-            entity: _base.EntityBase, 
-            collider_type = ColliderType.SOLID) -> None:
+        self, entity: _base.EntityBase, collider_type=ColliderType.SOLID
+    ) -> None:
         self.entity = entity
         self.collider_type = collider_type
         self.enabled = True
 
-        self._moved = False # flag (not to move multiple time in same frame.)
+        self._moved = False  # flag (not to move multiple time in same frame.)
 
     @property
-    def x(self): return self.entity.pos.x
+    def x(self):
+        return self.entity.pos.x
+
     @x.setter
-    def x(self, value: float): self.entity.pos.x = value
+    def x(self, value: float):
+        self.entity.pos.x = value
 
     @property
-    def y(self): return self.entity.pos.y
+    def y(self):
+        return self.entity.pos.y
+
     @y.setter
-    def y(self, value: float): self.entity.pos.y = value
+    def y(self, value: float):
+        self.entity.pos.y = value
 
     @property
-    def width(self): return self.entity.size.width
+    def width(self):
+        return self.entity.size.width
 
     @property
-    def height(self): return self.entity.size.height
+    def height(self):
+        return self.entity.size.height
 
     @property
-    def rect(self): return self.entity.get_rect()
+    def rect(self):
+        return self.entity.get_rect()
 
 
 class TilemapCollider:
     """Not implemented yet."""
-    def __init__(
-            self,
-            tilemap
-            ):
+
+    def __init__(self, tilemap):
         self.tilemap = tilemap
 
 
 # Collision Detector: detect overlapping entity
 class Detector:
     """Detect colliding."""
+
     @staticmethod
     def detect(current_col: Collider, other_col: Collider):
         return current_col.rect.colliderect(other_col.rect)
 
+
 # Collision Resolver
 class Resolver:
     """Resolve collisions."""
+
     @staticmethod
     def resolve(current_col: Collider, other_cols: list[Collider], dt: float):
         if not current_col.enabled:
@@ -93,15 +101,11 @@ class Resolver:
 
             if Detector.detect(current_col, other_col):
                 if entity.velocity.x > 0:
-                    entity.pos.x -= (
-                        current_col.rect.right - other_col.rect.left
-                    )
+                    entity.pos.x -= current_col.rect.right - other_col.rect.left
                     entity.velocity.x = 0
 
                 elif entity.velocity.x < 0:
-                    entity.pos.x += (
-                        other_col.rect.right - current_col.rect.left
-                    )
+                    entity.pos.x += other_col.rect.right - current_col.rect.left
                     entity.velocity.x = 0
 
         # Y axis
@@ -116,16 +120,13 @@ class Resolver:
 
             if Detector.detect(current_col, other_col):
                 if entity.velocity.y > 0:
-                    entity.pos.y -= (
-                        current_col.rect.bottom - other_col.rect.top
-                    )
+                    entity.pos.y -= current_col.rect.bottom - other_col.rect.top
                     entity.velocity.y = 0
 
                 elif entity.velocity.y < 0:
-                    entity.pos.y += (
-                        other_col.rect.bottom - current_col.rect.top
-                    )
+                    entity.pos.y += other_col.rect.bottom - current_col.rect.top
                     entity.velocity.y = 0
+
 
 # Collision Layer
 class CollisionLayer:
@@ -137,6 +138,7 @@ class CollisionLayer:
     Trigger colliders generate collision events without physical resolution,
     while solid colliders are processed by the collision resolver.
     """
+
     def __init__(self) -> None:
         self.colliders: list[Collider] = []
 
@@ -148,7 +150,7 @@ class CollisionLayer:
             self.colliders.append(collider)
 
     def _collect_collision_pairs(self):
-        pairs: set[tuple[Collider, Collider]] = set() # [0] collides to [1]
+        pairs: set[tuple[Collider, Collider]] = set()  # [0] collides to [1]
         colliders: list[tuple[int, Collider, _pg.Rect]] = []
         for index, collider in enumerate(self.colliders):
             if not collider.enabled or collider.entity is None:
@@ -164,13 +166,11 @@ class CollisionLayer:
         ):
             return pairs
 
-        x_span = (
-            max(rect.right for _, _, rect in colliders)
-            - min(rect.left for _, _, rect in colliders)
+        x_span = max(rect.right for _, _, rect in colliders) - min(
+            rect.left for _, _, rect in colliders
         )
-        y_span = (
-            max(rect.bottom for _, _, rect in colliders)
-            - min(rect.top for _, _, rect in colliders)
+        y_span = max(rect.bottom for _, _, rect in colliders) - min(
+            rect.top for _, _, rect in colliders
         )
         use_x_axis = x_span >= y_span
         colliders.sort(key=lambda item: item[2].left if use_x_axis else item[2].top)
@@ -188,8 +188,10 @@ class CollisionLayer:
                     continue
 
                 # Trigger同士、またはTriggerとSolidだけをイベント対象にする
-                if (col_a.collider_type != ColliderType.TRIGGER
-                    and col_b.collider_type != ColliderType.TRIGGER):
+                if (
+                    col_a.collider_type != ColliderType.TRIGGER
+                    and col_b.collider_type != ColliderType.TRIGGER
+                ):
                     continue
 
                 if Detector.detect(col_a, col_b):
@@ -199,7 +201,7 @@ class CollisionLayer:
                         pairs.add((col_b, col_a))
 
         return pairs
-    
+
     def _dispatch_collision_event(self, pair: tuple[Collider, Collider], event: str):
         col_a, col_b = pair
 
@@ -246,17 +248,18 @@ class CollisionLayer:
                 continue
 
             if collider.collider_type == ColliderType.TRIGGER:
-                collider.entity.pos.x += collider.entity.movement_model.velocity.x * _time.dt
-                collider.entity.pos.y += collider.entity.movement_model.velocity.y * _time.dt
+                collider.entity.pos.x += (
+                    collider.entity.movement_model.velocity.x * _time.dt
+                )
+                collider.entity.pos.y += (
+                    collider.entity.movement_model.velocity.y * _time.dt
+                )
                 continue
 
-            Resolver.resolve(
-                collider,
-                self.colliders,
-                _time.dt
-            )
+            Resolver.resolve(collider, self.colliders, _time.dt)
 
         self._update_collision_events()
+
 
 # Collision Manager Class
 class CollisionManager:
