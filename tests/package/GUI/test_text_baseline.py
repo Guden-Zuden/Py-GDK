@@ -116,6 +116,89 @@ class TestTextBaseline(unittest.TestCase):
 
         self.assertFalse(label.should_draw())
 
+    def test_label_uses_current_profile_defaults(self):
+        original_text_attributes = GDK.profile.default_textAttributes
+        original_padding = GDK.profile.default_padding
+        original_border = GDK.profile.default_border
+        try:
+            GDK.profile.default_textAttributes = GDK.TextAttributes(
+                "consolas",
+                23,
+                GDK.colors.WHITE,
+            )
+            GDK.profile.default_padding = GDK.Padding(7)
+            GDK.profile.default_border = GDK.Border(2, GDK.colors.RED)
+
+            label = GDK.GUI.Label(0, 0, "default")
+            link_label = GDK.GUI.LinkLabel(0, 0, "default link")
+
+            self.assertIs(
+                label._textAttributes,
+                GDK.profile.default_textAttributes,
+            )
+            self.assertIs(
+                link_label._textAttributes,
+                GDK.profile.default_textAttributes,
+            )
+            self.assertIs(label._padding, GDK.profile.default_padding)
+            self.assertIs(label._border, GDK.profile.default_border)
+            self.assertEqual(label._textAttributes.FontSize, 23)
+        finally:
+            GDK.profile.default_textAttributes = original_text_attributes
+            GDK.profile.default_padding = original_padding
+            GDK.profile.default_border = original_border
+
+    def test_gui_elements_use_current_profile_defaults(self):
+        original_text_attributes = GDK.profile.default_textAttributes
+        original_padding = GDK.profile.default_padding
+        original_border = GDK.profile.default_border
+        original_scrollbar_style = GDK.profile.default_scrollbar_style
+        try:
+            GDK.profile.default_textAttributes = GDK.TextAttributes(
+                "consolas",
+                21,
+                GDK.colors.WHITE,
+            )
+            GDK.profile.default_padding = GDK.Padding(6)
+            GDK.profile.default_border = GDK.Border(3, GDK.colors.RED)
+            GDK.profile.default_scrollbar_style = GDK.ScrollBarStyle(
+                width=14,
+                color=GDK.colors.BLUE,
+                rounded=True,
+            )
+
+            box = GDK.GUI.Box(0, 0, 40, 20, color=GDK.colors.GREEN)
+            button = GDK.GUI.Button(0, 0, 80, 30, text="Button")
+            text_input = GDK.GUI.TextInput(0, 0, "text")
+            vertical = GDK.GUI.VerticalAlignContainer(0, 0, 100, 100)
+            scrollbar = GDK.GUI.VerticalScrollBar(
+                0,
+                0,
+                GDK.Vec2(100, 300),
+                GDK.Vec2(100, 100),
+            )
+
+            self.assertIs(box._padding, GDK.profile.default_padding)
+            self.assertIs(box._border, GDK.profile.default_border)
+            self.assertIs(button._padding, GDK.profile.default_padding)
+            self.assertIs(button._border, GDK.profile.default_border)
+            self.assertIs(
+                button._textAttributes,
+                GDK.profile.default_textAttributes,
+            )
+            self.assertIs(text_input._padding, GDK.profile.default_padding)
+            self.assertIs(text_input._border, GDK.profile.default_border)
+            self.assertIs(vertical._padding, GDK.profile.default_padding)
+            self.assertIs(vertical._border, GDK.profile.default_border)
+            self.assertIs(vertical.bar_style, GDK.profile.default_scrollbar_style)
+            self.assertIs(scrollbar.padding if hasattr(scrollbar, "padding") else scrollbar._padding, GDK.profile.default_padding)
+            self.assertIs(scrollbar.bar_style, GDK.profile.default_scrollbar_style)
+        finally:
+            GDK.profile.default_textAttributes = original_text_attributes
+            GDK.profile.default_padding = original_padding
+            GDK.profile.default_border = original_border
+            GDK.profile.default_scrollbar_style = original_scrollbar_style
+
     def test_link_label_switches_text_cache_on_hover_changes(self):
         normal_style = GDK.TextAttributes("consolas", 18, GDK.colors.WHITE)
         hovered_style = GDK.TextAttributes("consolas", 18, (0, 255, 255))

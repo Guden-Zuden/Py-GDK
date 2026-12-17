@@ -107,7 +107,7 @@ def _uv2pos_elm(
     return pos
 
 
-def _updateMouseStatus():
+def _update_mouse_status():
     from . import Button, ImageButton, LinkLabel
 
     if Frame.g_hovering and isinstance(
@@ -793,10 +793,14 @@ class PanelBase(Element):
         width: float,
         height: float,
         *,
-        padding: profile.Padding = profile.default_padding,
-        border: profile.Border = profile.default_border,
+        padding: profile.Padding | None = None,
+        border: profile.Border | None = None,
         animator: GAnimator | None = None,
     ) -> None:
+        if padding is None:
+            padding = profile.default_padding
+        if border is None:
+            border = profile.default_border
         super().__init__(
             u, v, width, height, padding=padding, border=border, animator=animator
         )

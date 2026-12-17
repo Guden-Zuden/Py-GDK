@@ -18,10 +18,14 @@ class ScrollBarBase(_base.Element):
         item_size: Vec2,
         field_size: Vec2,
         *,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-        padding=_profile.default_padding,
+        bar_style: _base.ScrollBarStyle | None = None,
+        padding: Padding | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if padding is None:
+            padding = _profile.default_padding
         super().__init__(u, v, *field_size.tuple, padding=padding, animator=animator)
         self.size = field_size
         self.item_size = item_size
@@ -43,10 +47,14 @@ class VerticalScrollBar(ScrollBarBase):
         item_size: Vec2,
         field_size: Vec2,
         *,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-        padding=_profile.default_padding,
+        bar_style: _base.ScrollBarStyle | None = None,
+        padding: Padding | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if padding is None:
+            padding = _profile.default_padding
         super().__init__(
             u,
             v,
@@ -133,10 +141,14 @@ class HorizontalScrollBar(ScrollBarBase):
         item_size: Vec2,
         field_size: Vec2,
         *,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
-        padding=_profile.default_padding,
+        bar_style: _base.ScrollBarStyle | None = None,
+        padding: Padding | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if padding is None:
+            padding = _profile.default_padding
         super().__init__(
             u,
             v,

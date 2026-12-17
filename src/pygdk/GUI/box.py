@@ -17,10 +17,14 @@ class Box(_base.Element):
         height: float,
         *,
         color: gdk_color,
-        padding=_profile.default_padding,
-        border=Border(0, _colors.WHITE),
+        padding: Padding | None = None,
+        border: Border | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = _profile.default_padding
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u, v, width, height, padding=padding, border=border, animator=animator
         )

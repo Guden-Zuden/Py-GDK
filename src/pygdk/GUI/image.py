@@ -18,10 +18,14 @@ class Image(base.Element):
         img_filepath: str | pathlib.Path,
         width: float,
         *,
-        padding=profile.default_padding,
-        border: base.Border = Border(0, colors.WHITE),
+        padding: Padding | None = None,
+        border: base.Border | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = profile.default_padding
+        if border is None:
+            border = profile.default_border
         try:
             assert profile.window is not None
             _pg.Window.get_surface(profile.window.window)

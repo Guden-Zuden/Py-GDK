@@ -68,7 +68,7 @@ def run():
             scene.SceneManager.draw()
 
             with time.BenchMark("layer"):
-                GUI.base._updateMouseStatus()
+                GUI.base._update_mouse_status()
                 GUI.base.Frame._reset_g_flag()
 
                 layer.LayerManager.update()

@@ -30,15 +30,21 @@ class ContainerBase(_base.Element):
         height: float,
         *,
         background: _Optional[_base.Background] = None,
-        padding=_profile.default_padding,
+        padding: Padding | None = None,
         items: _Optional[_Sequence[_base.Element]] = None,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = Border(0, _colors.WHITE),
+        border: _Optional[Border] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = _profile.default_padding
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u, v, width, height, padding=padding, border=border, animator=animator
         )
@@ -234,16 +240,22 @@ class VerticalAlignContainer(ContainerBase):
         height: float,
         *,
         background: _Optional[Background] = None,
-        padding=_profile.default_padding,
+        padding: Padding | None = None,
         items: _Optional[_Sequence[_base.Element]] = None,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
         alignment: Alignment = Alignment.LEFT,
-        border: _Optional[Border] = Border(0, _colors.WHITE),
+        border: _Optional[Border] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = _profile.default_padding
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u,
             v,
@@ -321,15 +333,21 @@ class HorizontalAlignContainer(ContainerBase):
         height: float,
         *,
         background: _Optional[Background] = None,
-        padding=_profile.default_padding,
+        padding: Padding | None = None,
         items: _Optional[_Sequence[_base.Element]] = None,
-        bar_style: _base.ScrollBarStyle = _profile.default_scrollbar_style,
+        bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = Border(0, _colors.WHITE),
+        border: _Optional[Border] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = _profile.default_padding
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u,
             v,
@@ -425,15 +443,21 @@ class GridContainer(ContainerBase):
         grid_row: int = -1,
         *,
         background: _Optional[Background] = None,
-        padding=_profile.default_padding,
+        padding: Padding | None = None,
         items: _Optional[_Sequence[_base.Element]] = None,
-        bar_style: _event.ScrollBarStyle = _profile.default_scrollbar_style,
+        bar_style: _event.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = Border(0, _colors.WHITE),
+        border: _Optional[Border] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if padding is None:
+            padding = _profile.default_padding
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if border is None:
+            border = _profile.default_border
         if grid_col < 1 or grid_row < 1:
             raise Exception("Invalid number. It must be more than 1.")
         super().__init__(
@@ -538,15 +562,23 @@ class TabContainer(_base.Element):
         tab_background: Background,
         selected_tab_background: Background,
         tabitems_background: _Optional[Background] = None,
-        bar_style: ScrollBarStyle = _profile.default_scrollbar_style,
-        tab_textAttributes: TextAttributes = _profile.default_textAttributes,
+        bar_style: ScrollBarStyle | None = None,
+        tab_textAttributes: TextAttributes | None = None,
         tab_properties: list[TabProperty] = [],
-        padding=_profile.default_padding,
-        border: _Optional[_event.Border] = Border(0, _colors.WHITE),
+        padding: Padding | None = None,
+        border: _Optional[_event.Border] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
         from . import ImageButton, Button, Label
 
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if tab_textAttributes is None:
+            tab_textAttributes = _profile.default_textAttributes
+        if padding is None:
+            padding = _profile.default_padding
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u, v, width, height, padding=padding, border=border, animator=animator
         )

@@ -22,13 +22,19 @@ class Button(_base.Element):
         height: float,
         *,
         text: str,
-        textAttributes: TextAttributes = _profile.default_textAttributes,
+        textAttributes: TextAttributes | None = None,
         color: gdk_color = (0, 0, 0),
-        border=_profile.default_border,
-        padding=_profile.default_padding,
+        border: Border | None = None,
+        padding: Padding | None = None,
         callback_clicked: _Optional[_Callable] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if textAttributes is None:
+            textAttributes = _profile.default_textAttributes
+        if border is None:
+            border = _profile.default_border
+        if padding is None:
+            padding = _profile.default_padding
         super().__init__(
             u,
             v,
@@ -106,13 +112,19 @@ class ImageButton(Button):
         width: float,
         text: str,
         *,
-        textAttributes: TextAttributes = profile.default_textAttributes,
+        textAttributes: TextAttributes | None = None,
         image: _Optional[_Image] = None,
-        border=profile.default_border,
-        padding=profile.default_padding,
+        border: Border | None = None,
+        padding: Padding | None = None,
         callback_clicked: _Optional[_Callable] = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
+        if textAttributes is None:
+            textAttributes = profile.default_textAttributes
+        if border is None:
+            border = profile.default_border
+        if padding is None:
+            padding = profile.default_padding
         if image is None:
             raise Exception("image is None.")
         self.image_obj = image

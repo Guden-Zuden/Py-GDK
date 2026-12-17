@@ -13,17 +13,25 @@ class ToolBar(_base.Element):
         u: float,
         v: float,
         *,
-        textAttributes: TextAttributes = _profile.default_textAttributes,
+        textAttributes: TextAttributes | None = None,
         toolbar_background: _Optional[Background] = None,
         dropdownMenu_background: _Optional[Background] = None,
-        bar_style: ScrollBarStyle = _profile.default_scrollbar_style,
+        bar_style: ScrollBarStyle | None = None,
         space=0,
-        padding=_profile.default_padding,
-        border: _base.Border = Border(0, _colors.WHITE),
+        padding: Padding | None = None,
+        border: _base.Border | None = None,
         animator: _Optional[_animator.GAnimator] = None,
     ) -> None:
         from . import HorizontalAlignContainer, VerticalAlignContainer
 
+        if textAttributes is None:
+            textAttributes = _profile.default_textAttributes
+        if bar_style is None:
+            bar_style = _profile.default_scrollbar_style
+        if padding is None:
+            padding = _profile.default_padding
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u,
             v,

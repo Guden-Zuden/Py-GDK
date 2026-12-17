@@ -14,15 +14,21 @@ class Label(_base.Element):
         u: float,
         v: float,
         text: str,
-        *,
-        textAttributes=_profile.default_textAttributes,
-        padding=_profile.default_padding,
+        textAttributes: TextAttributes | None = None,
+        padding: Padding | None = None,
         wrap_width: int = 0,
-        border: Border = Border(0, _colors.WHITE),
+        border: Border | None = None,
         animator: _Optional[_animator.GAnimator] = None,
         feedback_option: _Optional[FeedbackOption] = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
+        if textAttributes is None:
+            textAttributes = _profile.default_textAttributes
+        if padding is None:
+            padding = _profile.default_padding
+        if border is None:
+            border = _profile.default_border
+
         self._text = text
         self._wrap_width = wrap_width
         self._textAttributes = textAttributes
@@ -191,11 +197,11 @@ class LinkLabel(Label):
         u: float,
         v: float,
         text: str,
-        textAttributes=_profile.default_textAttributes,
+        textAttributes: TextAttributes | None = None,
         hovered_textAttributes: _Optional[TextAttributes] = None,
-        padding=_profile.default_padding,
+        padding: Padding | None = None,
         wrap_width: int = 0,
-        border: Border = Border(0, _colors.WHITE),
+        border: Border | None = None,
         animator: _Optional[_animator.GAnimator] = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:

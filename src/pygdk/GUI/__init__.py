@@ -25,3 +25,4 @@ from .scrollbar import (
 from .docking import DockingDirection, DockingManager
 
 from .toolbar import ToolBar
+from .text_input import TextInput

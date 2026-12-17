@@ -105,7 +105,7 @@ class GAnimBase:
         self.is_ended = False
         self.timer = _time.Timer()
 
-    def begin(self, gui_component: _GUI.base.GUIBase) -> None:
+    def begin(self, gui_component: _GUI.base.Element) -> None:
         self.timer.reset()
         self.start_x = gui_component.pos.x
         self.start_y = gui_component.pos.y
@@ -118,7 +118,7 @@ class GAnimBase:
         self.is_ended = False
         self.timer.reset()
 
-    def update(self, gui_component: _GUI.base.GUIBase) -> None: ...
+    def update(self, gui_component: _GUI.base.Element) -> None: ...
 
 
 class GAnim_MoveTo(GAnimBase):
@@ -136,7 +136,7 @@ class GAnim_MoveTo(GAnimBase):
         else:
             self.easing = easing
 
-    def update(self, gui_component: _GUI.base.GUIBase):
+    def update(self, gui_component: _GUI.base.Element):
         self.timer.update()
 
         x, y = self.easing.update(self.timer)
@@ -156,7 +156,7 @@ class GAnim_Play(GAnimBase):
         self.GUI_Animator = GUI_Animator
         self.anim_name = anim_name
 
-    def update(self, gui_component: _GUI.base.GUIBase):
+    def update(self, gui_component: _GUI.base.Element):
         self.timer.update()
 
         # if self.is_ended == False:
@@ -180,7 +180,7 @@ class GAnimData:
 
         self.anim_end = False
 
-    def begin(self, gui_component: _GUI.base.GUIBase):
+    def begin(self, gui_component: _GUI.base.Element):
         self.anim_end = False
         self.anim_index = 0
         if self.current_anim is None:
@@ -189,7 +189,7 @@ class GAnimData:
         self.current_anim.begin(gui_component)
         self.current_anim = None
 
-    def update(self, gui_component: _GUI.base.GUIBase):
+    def update(self, gui_component: _GUI.base.Element):
         if self.current_anim is None:
             if self.anim_datas == []:
                 raise Exception(f"[GAnimData]: Animation data is empty.")
@@ -229,8 +229,8 @@ class GAnimData:
 
 
 class GAnimator:
-    def __init__(self, gui_component: _GUI.base.GUIBase) -> None:
-        self.gui_component: _GUI.base.GUIBase = gui_component
+    def __init__(self, gui_component: _GUI.base.Element) -> None:
+        self.gui_component: _GUI.base.Element = gui_component
         self.anim_datas: dict[str, GAnimData] = {}
         self.playing_anim_data: _Optional[GAnimData] = None
 
@@ -244,7 +244,7 @@ class GAnimator:
         self.playing_anim_data.begin(self.gui_component)
         # print(f"[GAnimator.play]: play {anim_name}")
 
-    def playf(self, anim_name: str):
+    def playd(self, anim_name: str):
         """play animation if any animation is not played"""
         if self.playing_anim_data:
             return

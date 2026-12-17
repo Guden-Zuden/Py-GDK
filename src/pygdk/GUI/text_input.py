@@ -16,14 +16,20 @@ class TextInput(_Label):
         v: float,
         text: str,
         *,
-        textAttributes=_profile.default_textAttributes,
-        padding=_profile.default_padding,
+        textAttributes: TextAttributes | None = None,
+        padding: Padding | None = None,
         wrap_width: int = 0,
-        border: Border = Border(0, _colors.WHITE),
+        border: Border | None = None,
         animator: GAnimator | None = None,
         feedback_option: FeedbackOption | None = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
+        if textAttributes is None:
+            textAttributes = _profile.default_textAttributes
+        if padding is None:
+            padding = _profile.default_padding
+        if border is None:
+            border = _profile.default_border
         super().__init__(
             u,
             v,
