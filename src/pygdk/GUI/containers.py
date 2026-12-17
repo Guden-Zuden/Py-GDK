@@ -276,7 +276,7 @@ class VerticalAlignContainer(ContainerBase):
     def _calc_size(self):
         self.item_size.width = 0
         if len(self.items) != 0:
-            self.item_size.width = max([item.size.width for item in self.items])
+            self.item_size.width = max([item.size.width for item in self.items]) + self._padding.left + self._padding.right
 
         self.item_size.height = 0
         for item in self.items:
@@ -363,6 +363,7 @@ class HorizontalAlignContainer(ContainerBase):
         self.item_size.height = 0
         if len(self.items) != 0:
             self.item_size.height = max([item.size.height for item in self.items])
+            self.item_size.height += self._padding.top + self._padding.bottom
             baseline_offsets = [
                 (item, item._get_baseline_offset()) for item in self.items
             ]
@@ -489,8 +490,8 @@ class GridContainer(ContainerBase):
             + self._padding.bottom
         )
 
-        self.item_size.width = x_size
-        self.item_size.height = y_size
+        self.item_size.width = x_size + self._padding.left + self._padding.right
+        self.item_size.height = y_size + self._padding.top + self._padding.bottom
 
     def _calc_positions(self):
         with _BenchMark(f"{self}._calc_positions()"):
