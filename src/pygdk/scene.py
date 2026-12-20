@@ -1,11 +1,11 @@
-from .base import *
-from . import profile
+from typing import Any as _Any
+
 from . import Scene as _Scene
 from . import event as _event
-from .time import BenchMark as _BenchMark
+from . import profile
+from .base import *
 from .exceptions import *
-
-from typing import Any as _Any, Optional as _Optional
+from .time import BenchMark as _BenchMark
 
 
 class Scene:
@@ -15,10 +15,10 @@ class Scene:
         _Scene.Camera,
     ]
 
-    def __init__(self, tilemap: _Optional[_Scene.Tilemap] = None) -> None:
+    def __init__(self, tilemap: _Scene.Tilemap | None = None) -> None:
         from .Scene.camera import Camera
 
-        self.current_camera: _Optional[Camera] = None
+        self.current_camera: Camera | None = None
         self.view_position = Vec2(0, 0)
 
         self._tilemap = tilemap
@@ -80,11 +80,10 @@ class Scene:
 class SceneObject(Scene, _event.EventObject):
     """Not implemented."""
 
-    pass
 
 
 class SceneManager:
-    current_scene: _Optional[Scene] = None
+    current_scene: Scene | None = None
     scene_stack: dict[str, Scene] = {}
 
     @staticmethod

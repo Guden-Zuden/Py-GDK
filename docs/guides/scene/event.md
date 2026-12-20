@@ -25,6 +25,7 @@ def jump(event):
 def on_down(event):
     print("Mouse down")
 
+
 @GDK.event.OnMousemove()
 def on_move(event):
     print("Mouse moved")
@@ -36,6 +37,7 @@ def on_move(event):
 @GDK.event.OnWindowResized()
 def resized(event):
     print(event.size)
+
 
 @GDK.event.OnMousewheelScroll()
 def scrolled(event):

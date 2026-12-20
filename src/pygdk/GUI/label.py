@@ -1,11 +1,10 @@
-import pygame as _pg
-from typing import Optional as _Optional
 
+import pygame as _pg
+
+from .. import animator as _animator
+from .. import profile as _profile
 from ..base import *
 from . import base as _base
-from .. import profile as _profile
-from .. import colors as _colors
-from .. import animator as _animator
 
 
 class Label(_base.Element):
@@ -18,8 +17,8 @@ class Label(_base.Element):
         padding: Padding | None = None,
         wrap_width: int = 0,
         border: Border | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
-        feedback_option: _Optional[FeedbackOption] = None,
+        animator: _animator.GAnimator | None = None,
+        feedback_option: FeedbackOption | None = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
         if textAttributes is None:
@@ -198,11 +197,11 @@ class LinkLabel(Label):
         v: float,
         text: str,
         textAttributes: TextAttributes | None = None,
-        hovered_textAttributes: _Optional[TextAttributes] = None,
+        hovered_textAttributes: TextAttributes | None = None,
         padding: Padding | None = None,
         wrap_width: int = 0,
         border: Border | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
         self.hovered_textAttributes = hovered_textAttributes

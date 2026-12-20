@@ -1,8 +1,8 @@
 """Experimental GUI docking layout."""
 
-from . import base
-from ..base import DockingDirection, Vec2
 from .. import profile
+from ..base import DockingDirection, Vec2
+from . import base
 
 
 def _set_geometry(gui_component: base.Element, pos: Vec2, size: Vec2) -> None:

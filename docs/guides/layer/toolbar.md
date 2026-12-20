@@ -9,25 +9,27 @@
 `ToolBar` creates a toolbar containing named items and dropdown menus.
 
 ```python
-toolbar = GDK.GUI.ToolBar(u=0.0, v=0.0)
-```
-
-Toolbar items are described with `ToolBarItemProperty`:
-
-```python
-item = GDK.ToolBarItemProperty(
-    name="File",
-    pulldown_menu_items=[
-        ("Open", open_file),
-        ("Save", save_file),
-    ],
+layer = GDK.createLayer("main")
+toolbar = GDK.GUI.ToolBar()
+toolbar.push_item(
+    GDK.ToolBarItemProperty(
+        name="File",
+        pulldown_menu_items=[
+            ("Open", open_file),
+            ("Save", save_file),
+        ],
+    )
 )
+layer.attach(toolbar)
 ```
+
+Click a toolbar item to open its dropdown. Clicking the same item again closes
+it, and choosing a dropdown action runs its callback and closes the menu.
+Attaching a toolbar to a layer docks it to the top and resizes it with the
+layer's available width.
 
 | Argument | Type | Default | Description |
 | --- | --- | --- | --- |
-| `u` | `float` | Required | Horizontal normalized position. |
-| `v` | `float` | Required | Vertical normalized position. |
 | `textAttributes` | `TextAttributes` | `default_textAttributes` | Text font and color settings. |
 | `toolbar_background` | `Background or None` | `None` | Toolbar background. |
 | `dropdownMenu_background` | `Background or None` | `None` | Dropdown menu background. |

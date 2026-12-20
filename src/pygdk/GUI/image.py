@@ -1,13 +1,12 @@
-from ..base import *
-from .. import profile
-from .. import colors
-from . import base
-from .. import animator as _animator
-
-import pygame as _pg
 import pathlib
 from importlib.resources import files as _files
-from typing import Optional as _Optional
+
+import pygame as _pg
+
+from .. import animator as _animator
+from .. import profile
+from ..base import *
+from . import base
 
 
 class Image(base.Element):
@@ -20,7 +19,7 @@ class Image(base.Element):
         *,
         padding: Padding | None = None,
         border: base.Border | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = profile.default_padding

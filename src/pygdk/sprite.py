@@ -1,8 +1,9 @@
-from .base import *
-from . import profile as _profile
+import pathlib
 
 import pygame as _pg
-import pathlib
+
+from . import profile as _profile
+from .base import *
 
 
 def _applyAnchor(
@@ -49,8 +50,8 @@ class Sprite:
         img_w, img_h = img.get_size()
         count = 0
 
-        for h in range((img_h // (sprite_size + sprite_padding))):
-            for w in range((img_w // (sprite_size + sprite_padding))):
+        for h in range(img_h // (sprite_size + sprite_padding)):
+            for w in range(img_w // (sprite_size + sprite_padding)):
                 start_px = sprite_size * w + sprite_padding * w + offset_x
                 start_py = sprite_size * h + sprite_padding * h + offset_y
 

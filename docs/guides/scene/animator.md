@@ -38,12 +38,14 @@ passes the end time.
 ### `EAnimData`
 
 ```python
-idle = GDK.animator.EAnimData([
-    GDK.animator.AnimFrame(sprite_index=0, time=0.0),
-    GDK.animator.AnimFrame(sprite_index=1, time=0.10),
-    GDK.animator.AnimFrame(sprite_index=2, time=0.20),
-    GDK.animator.AnimEnd(time=0.40),
-])
+idle = GDK.animator.EAnimData(
+    [
+        GDK.animator.AnimFrame(sprite_index=0, time=0.0),
+        GDK.animator.AnimFrame(sprite_index=1, time=0.10),
+        GDK.animator.AnimFrame(sprite_index=2, time=0.20),
+        GDK.animator.AnimEnd(time=0.40),
+    ]
+)
 ```
 
 `EAnimData.update()` advances the internal timer and updates
@@ -52,10 +54,12 @@ idle = GDK.animator.EAnimData([
 ### `EAnimator`
 
 ```python
-entity_animator = GDK.animator.EAnimator({
-    "idle": idle,
-    "walk": walk,
-})
+entity_animator = GDK.animator.EAnimator(
+    {
+        "idle": idle,
+        "walk": walk,
+    }
+)
 entity_animator.play("idle")
 ```
 

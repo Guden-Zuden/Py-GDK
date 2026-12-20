@@ -1,17 +1,18 @@
 from typing import TYPE_CHECKING
 
 from ..base import *
-from .. import profile as _profile
 from ..time import Timer as _Timer
 from . import attachments as _attachments
 
 if TYPE_CHECKING:
     from . import collider as _collider
 
-import pygame as _pg
-from typing import Optional as _Optional, Callable as _Callable, Sequence as _Sequence
+from collections.abc import Callable as _Callable
+from collections.abc import Sequence as _Sequence
 from functools import wraps as _wraps
 from logging import getLogger as _getLogger
+
+import pygame as _pg
 
 logger = _getLogger(__name__)
 
@@ -23,11 +24,11 @@ class EntityBase:
         y: float,
         width: float,
         height: float,
-        movement_model: _Optional[_attachments.MovementModelBase] = None,
+        movement_model: _attachments.MovementModelBase | None = None,
         colliders: _Sequence[_collider.Collider] = (),
-        callback_col_enter: _Optional[_Callable[[EntityBase], None]] = None,
-        callback_col_stay: _Optional[_Callable[[EntityBase], None]] = None,
-        callback_col_leave: _Optional[_Callable[[EntityBase], None]] = None,
+        callback_col_enter: _Callable[[EntityBase], None] | None = None,
+        callback_col_stay: _Callable[[EntityBase], None] | None = None,
+        callback_col_leave: _Callable[[EntityBase], None] | None = None,
     ) -> None:
         self._timer = _Timer()
         self.pos = Vec2(x, y)
@@ -41,13 +42,13 @@ class EntityBase:
 
         self.colliders: list[_collider.Collider] = list(colliders)
 
-        self.callback_col_enter: _Optional[_Callable[[EntityBase], None]] = (
+        self.callback_col_enter: _Callable[[EntityBase], None] | None = (
             callback_col_enter
         )
-        self.callback_col_stay: _Optional[_Callable[[EntityBase], None]] = (
+        self.callback_col_stay: _Callable[[EntityBase], None] | None = (
             callback_col_stay
         )
-        self.callback_col_exit: _Optional[_Callable[[EntityBase], None]] = (
+        self.callback_col_exit: _Callable[[EntityBase], None] | None = (
             callback_col_leave
         )
 

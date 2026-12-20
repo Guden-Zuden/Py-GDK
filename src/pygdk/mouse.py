@@ -1,16 +1,15 @@
 from typing import TYPE_CHECKING
 
-from .base import *
-from . import GUI
 from . import profile as _profile
+from .base import *
 
 if TYPE_CHECKING:
     from . import scene as _scene
 
-import pygame as _pg
-from pygame import constants as _cst
-from dataclasses import dataclass
 import sys as _sys
+from dataclasses import dataclass
+
+from pygame import constants as _cst
 
 
 @dataclass

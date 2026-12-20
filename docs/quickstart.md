@@ -39,9 +39,11 @@ box = GDK.GUI.Box(
 )
 layer.attach(box)
 
+
 @GDK.event.OnKeydown(GDK.key.d)
 def move_box(event):
     box.pos.x += 4
+
 
 GDK.run()
 ```

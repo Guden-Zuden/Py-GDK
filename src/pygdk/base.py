@@ -2,21 +2,22 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Flag, auto
-from typing import Optional, Any, Callable, Self, overload
-from inspect import isfunction, signature
-from typing import overload, get_args
 import copy
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import Enum as _Enum
+from enum import Flag as _Flag
+from enum import auto as _auto
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+from typing import overload
 
 import pygame as _pg
-from enum import (
-    Flag as _Flag,
-    Enum as _Enum,
-    auto as _auto,
-)
 
 from . import colors
+
+if _TYPE_CHECKING:
+    from .GUI.base import Element as _Element
+    from .GUI.image import Image as _Image
 
 type gdk_color = _pg.Color | tuple[int, int, int, int] | tuple[int, int, int]
 
@@ -26,11 +27,9 @@ class NullSurface(_pg.Surface): ...
 
 # definition position type
 class Vec2:
-    def __init__(self, x: int | float = 0, y: int | float = 0) -> None:
-        from . import GUI as _GUI
-
+    def __init__(self, x: float = 0, y: float = 0) -> None:
         self._x, self._y = x, y
-        self._sync_components: list[_GUI.base.GUIBase] = []
+        self._sync_components: list[object] = []
         self._dirty = False
 
     def _set_dirty(self):
@@ -90,7 +89,7 @@ class Vec2:
     def __neg__(self) -> Vec2:
         return Vec2(-self.x, -self.y)
 
-    def __add__(self, other: Vec2 | float | int) -> Vec2:
+    def __add__(self, other: Vec2 | float) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x + other, self.y + other)
         elif type(other) == Vec2:
@@ -98,7 +97,7 @@ class Vec2:
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
 
-    def __sub__(self, other: Vec2 | float | int) -> Vec2:
+    def __sub__(self, other: Vec2 | float) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x - other, self.y - other)
         elif type(other) == Vec2:
@@ -106,7 +105,7 @@ class Vec2:
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
 
-    def __mul__(self, other: Vec2 | float | int) -> Vec2:
+    def __mul__(self, other: Vec2 | float) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x * other, self.y * other)
         elif type(other) == Vec2:
@@ -114,7 +113,7 @@ class Vec2:
         else:
             raise TypeError("Only Vec2, float, or integer arguments are supported.")
 
-    def __truediv__(self, other: Vec2 | float | int) -> Vec2:
+    def __truediv__(self, other: Vec2 | float) -> Vec2:
         if type(other) == float or type(other) == int:
             return Vec2(self.x / other, self.y / other)
         elif type(other) == Vec2:
@@ -254,17 +253,16 @@ class TextAttributes:
     Font: str
     FontSize: float
     TextColor: gdk_color
-    BackGroundColor: Optional[gdk_color] = None
+    BackGroundColor: gdk_color | None = None
 
     OutlineWidth: float = 0
     """This is float, but """
-    OutlineColor: Optional[gdk_color] = None
+    OutlineColor: gdk_color | None = None
 
     Bold: bool = False
     Italic: bool = False
 
     def getFontStyle(self):
-        from . import profile
 
         return (self.Font, self.FontSize, self.Bold, self.Italic)
 
@@ -274,19 +272,17 @@ class TextAttributes:
 
 @dataclass
 class ScrollBarStyle:
-    width: int = 10
+    width: int = 3
     color: gdk_color = colors.WHITE
     rounded: bool = False
 
 
 class Background:
-    from .GUI import Image
-
     @overload
     def __init__(self, color: gdk_color) -> None: ...
 
     @overload
-    def __init__(self, image: Image) -> None: ...
+    def __init__(self, image: _Image) -> None: ...
 
     # @overload
     # def __init__(self, color: tuple[int, int, int]) -> None: ...
@@ -312,10 +308,8 @@ class Background:
 
 @dataclass
 class TabProperty:
-    from . import GUI as _GUI
-
     name: str
-    items: list[_GUI.base.Element]
+    items: list[_Element]
 
 
 @dataclass
@@ -331,22 +325,22 @@ class ColliderType(_Enum):
 
 
 __all__ = [
-    "gdk_color",
-    "NullSurface",
-    "Vec2",
-    "Padding",
     "Alignment",
+    "Anchor",
+    "Background",
+    "Border",
+    "BorderType",
+    "ColliderType",
     "Color",
     "Direction",
     "DockingDirection",
-    "Anchor",
-    "BorderType",
-    "Border",
     "FeedbackOption",
-    "TextAttributes",
+    "NullSurface",
+    "Padding",
     "ScrollBarStyle",
-    "Background",
     "TabProperty",
+    "TextAttributes",
     "ToolBarItemProperty",
-    "ColliderType",
+    "Vec2",
+    "gdk_color",
 ]

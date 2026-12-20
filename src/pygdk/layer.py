@@ -1,11 +1,11 @@
-from .base import *
-from . import profile
+from typing import Any as _Any
+
 from . import GUI as _GUI
 from . import event as _event
-from .time import BenchMark as _BenchMark
+from . import profile
+from .base import *
 from .exceptions import *
-
-from typing import Any as _Any, Optional as _Optional
+from .time import BenchMark as _BenchMark
 
 
 class Layer:
@@ -15,8 +15,8 @@ class Layer:
         _GUI.Button,
         _GUI.ImageButton,
         _GUI.Image,
-        _GUI.VerticalAlignContainer,
-        _GUI.HorizontalAlignContainer,
+        _GUI.VContainer,
+        _GUI.HContainer,
         _GUI.GridContainer,
         _GUI.TabContainer,
         _GUI.HorizontalScrollBar,
@@ -31,6 +31,11 @@ class Layer:
     def attach(self, *components: _GUI.base.Element):
         for component in components:
             if any(issubclass(type(component), cls) for cls in Layer.PERMISSIONS):
+                if (
+                    isinstance(component, _GUI.ToolBar)
+                    and component not in self.docking_manager.get_guiObjects()
+                ):
+                    self.docking_manager.dock(component, _GUI.DockingDirection.TOP)
                 self._GUIComponent_stack.append(component)
                 component.parent = self
                 if (
@@ -51,7 +56,6 @@ class Layer:
 
     def draw(self):
         with _BenchMark(f"{self}.draw()"):
-            import pygame
 
             for component in self._GUIComponent_stack:
                 component.draw()
@@ -62,11 +66,10 @@ class Layer:
 class LayerObject(_event.EventObject):
     """NOT YET. DO NOT USE."""
 
-    pass
 
 
 class LayerManager:
-    current_layer: _Optional[Layer] = None
+    current_layer: Layer | None = None
     layer_stack: dict[str, Layer] = {}
 
     @staticmethod

@@ -1,13 +1,11 @@
-import pygame as _pg
-from typing import Optional as _Optional
 import copy as _copy
 
-from ..base import *
-from .. import event as _event
-from . import base as _base
-from .. import profile as _profile
-from .. import colors as _colors
+import pygame as _pg
+
 from .. import animator as _animator
+from .. import profile as _profile
+from ..base import *
+from . import base as _base
 
 
 class ScrollBarBase(_base.Element):
@@ -20,7 +18,7 @@ class ScrollBarBase(_base.Element):
         *,
         bar_style: _base.ScrollBarStyle | None = None,
         padding: Padding | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if bar_style is None:
             bar_style = _profile.default_scrollbar_style
@@ -49,7 +47,7 @@ class VerticalScrollBar(ScrollBarBase):
         *,
         bar_style: _base.ScrollBarStyle | None = None,
         padding: Padding | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if bar_style is None:
             bar_style = _profile.default_scrollbar_style
@@ -143,7 +141,7 @@ class HorizontalScrollBar(ScrollBarBase):
         *,
         bar_style: _base.ScrollBarStyle | None = None,
         padding: Padding | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if bar_style is None:
             bar_style = _profile.default_scrollbar_style
@@ -203,8 +201,8 @@ class HorizontalScrollBar(ScrollBarBase):
         else:
             start_pos = self.start_pos.copy()
             end_pos = self.end_pos.copy()
-            start_pos.y += self.bar_style.width / 2
-            end_pos.y -= self.bar_style.width / 2
+            start_pos.x += self.bar_style.width / 2
+            end_pos.x -= self.bar_style.width / 2
             _pg.draw.line(
                 self.surface,
                 self.bar_style.color,

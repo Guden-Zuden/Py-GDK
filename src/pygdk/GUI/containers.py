@@ -1,22 +1,20 @@
 from __future__ import annotations
 
-import pygame as _pg
-from typing import Optional as _Optional
-from collections.abc import Sequence as _Sequence
 import copy
+from collections.abc import Sequence as _Sequence
 
-from ..base import *
-from .. import event as _event
-from . import base as _base
-from .. import profile as _profile
-from .. import colors as _colors
-from .scrollbar import (
-    VerticalScrollBar as _VerticalScrollBar,
-    HorizontalScrollBar as _HorizontalScrollBar,
-)
-from .label import Label as _Label
-from ..time import BenchMark as _BenchMark
+import pygame as _pg
+
 from .. import animator as _animator
+from .. import colors as _colors
+from .. import event as _event
+from .. import profile as _profile
+from ..base import *
+from ..time import BenchMark as _BenchMark
+from . import base as _base
+from .label import Label as _Label
+from .scrollbar import HorizontalScrollBar as _HorizontalScrollBar
+from .scrollbar import VerticalScrollBar as _VerticalScrollBar
 
 # TODO container bug: Item size is weird. When the cursor is on the item, can't scroll the container.
 
@@ -29,15 +27,15 @@ class ContainerBase(_base.Element):
         width: float,
         height: float,
         *,
-        background: _Optional[_base.Background] = None,
+        background: _base.Background | None = None,
         padding: Padding | None = None,
-        items: _Optional[_Sequence[_base.Element]] = None,
+        items: _Sequence[_base.Element] | None = None,
         bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        border: Border | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = _profile.default_padding
@@ -68,9 +66,9 @@ class ContainerBase(_base.Element):
         self.scroll_h = 0
         self.scroll_v = 0
 
-        self.title_text_obj: _Optional[_Label] = None
-        self.v_scrollBar_obj: _Optional[_VerticalScrollBar] = None
-        self.h_scrollBar_obj: _Optional[_HorizontalScrollBar] = None
+        self.title_text_obj: _Label | None = None
+        self.v_scrollBar_obj: _VerticalScrollBar | None = None
+        self.h_scrollBar_obj: _HorizontalScrollBar | None = None
 
         self.callback_mousewheelscrolled = self.on_mousewheelscroll
         # if not no_register:
@@ -231,7 +229,7 @@ class ContainerBase(_base.Element):
 
 
 # containers
-class VerticalAlignContainer(ContainerBase):
+class VContainer(ContainerBase):
     def __init__(
         self,
         u: float,
@@ -239,16 +237,16 @@ class VerticalAlignContainer(ContainerBase):
         width: float,
         height: float,
         *,
-        background: _Optional[Background] = None,
+        background: Background | None = None,
         padding: Padding | None = None,
-        items: _Optional[_Sequence[_base.Element]] = None,
+        items: _Sequence[_base.Element] | None = None,
         bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
         alignment: Alignment = Alignment.LEFT,
-        border: _Optional[Border] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        border: Border | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = _profile.default_padding
@@ -324,7 +322,7 @@ class VerticalAlignContainer(ContainerBase):
             y += item.size.height + self.space
 
 
-class HorizontalAlignContainer(ContainerBase):
+class HContainer(ContainerBase):
     def __init__(
         self,
         u: float,
@@ -332,15 +330,15 @@ class HorizontalAlignContainer(ContainerBase):
         width: float,
         height: float,
         *,
-        background: _Optional[Background] = None,
+        background: Background | None = None,
         padding: Padding | None = None,
-        items: _Optional[_Sequence[_base.Element]] = None,
+        items: _Sequence[_base.Element] | None = None,
         bar_style: _base.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        border: Border | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = _profile.default_padding
@@ -442,15 +440,15 @@ class GridContainer(ContainerBase):
         grid_col: int = -1,
         grid_row: int = -1,
         *,
-        background: _Optional[Background] = None,
+        background: Background | None = None,
         padding: Padding | None = None,
-        items: _Optional[_Sequence[_base.Element]] = None,
+        items: _Sequence[_base.Element] | None = None,
         bar_style: _event.ScrollBarStyle | None = None,
         lock_vertical_scroll=False,
         lock_horizontal_scroll=False,
         space: float = 0,
-        border: _Optional[Border] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        border: Border | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = _profile.default_padding
@@ -561,15 +559,15 @@ class TabContainer(_base.Element):
         *,
         tab_background: Background,
         selected_tab_background: Background,
-        tabitems_background: _Optional[Background] = None,
+        tabitems_background: Background | None = None,
         bar_style: ScrollBarStyle | None = None,
         tab_textAttributes: TextAttributes | None = None,
         tab_properties: list[TabProperty] = [],
         padding: Padding | None = None,
-        border: _Optional[_event.Border] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        border: _event.Border | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
-        from . import ImageButton, Button, Label
+        from . import Button, ImageButton, Label
 
         if bar_style is None:
             bar_style = _profile.default_scrollbar_style
@@ -656,7 +654,7 @@ class TabContainer(_base.Element):
             + padding.top
             + padding.bottom
         )
-        self.HC_Tab = HorizontalAlignContainer(
+        self.HC_Tab = HContainer(
             0,
             0,
             width,
@@ -673,7 +671,7 @@ class TabContainer(_base.Element):
         self.tab_properties = tab_properties
 
         self.current_tabIndex = 0
-        self.VC_TabItems = VerticalAlignContainer(
+        self.VC_TabItems = VContainer(
             u,
             v,
             width,

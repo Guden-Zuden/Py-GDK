@@ -1,12 +1,11 @@
-from ..base import *
-from . import base as _base
-from .. import profile as _profile
-from .. import scene as _scene
-from .. import time as _time
-from . import entity as _entity
 
 import pygame as _pg
-from typing import Optional as _Optional
+
+from .. import profile as _profile
+from .. import time as _time
+from ..base import *
+from . import base as _base
+from . import entity as _entity
 
 
 class Camera(_base.EntityBase):
@@ -14,7 +13,7 @@ class Camera(_base.EntityBase):
         super().__init__(x, y, 0, 0)
         self.name = name
         self.surface = _pg.Surface(_profile.window.surface.get_size())  # pyright: ignore
-        self.following_entity: _Optional[_entity.Entity] = None
+        self.following_entity: _entity.Entity | None = None
         self.smoothing = smoothing  # fraction of remaining distance per 1/60 second
 
     def update(self):

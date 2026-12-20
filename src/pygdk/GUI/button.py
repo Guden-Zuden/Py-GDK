@@ -1,16 +1,12 @@
-from typing import Callable as _Callable, Any as _Any, Optional as _Optional
+from collections.abc import Callable as _Callable
 
-from ..base import *
+from .. import animator as _animator
 from .. import profile as _profile
+from ..base import *
 from . import base as _base
-from .label import Label as _Text
 from .box import Box as _Box
 from .image import Image as _Image
-from .. import animator as _animator
-
-import pathlib as _pathlib
-import pygame as _pg
-from functools import wraps as _wraps
+from .label import Label as _Text
 
 
 class Button(_base.Element):
@@ -26,8 +22,8 @@ class Button(_base.Element):
         color: gdk_color = (0, 0, 0),
         border: Border | None = None,
         padding: Padding | None = None,
-        callback_clicked: _Optional[_Callable] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        callback_clicked: _Callable | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if textAttributes is None:
             textAttributes = _profile.default_textAttributes
@@ -103,8 +99,6 @@ class Button(_base.Element):
 
 
 class ImageButton(Button):
-    from .. import profile
-
     def __init__(
         self,
         u: float,
@@ -113,18 +107,18 @@ class ImageButton(Button):
         text: str,
         *,
         textAttributes: TextAttributes | None = None,
-        image: _Optional[_Image] = None,
+        image: _Image | None = None,
         border: Border | None = None,
         padding: Padding | None = None,
-        callback_clicked: _Optional[_Callable] = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        callback_clicked: _Callable | None = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if textAttributes is None:
-            textAttributes = profile.default_textAttributes
+            textAttributes = _profile.default_textAttributes
         if border is None:
-            border = profile.default_border
+            border = _profile.default_border
         if padding is None:
-            padding = profile.default_padding
+            padding = _profile.default_padding
         if image is None:
             raise Exception("image is None.")
         self.image_obj = image

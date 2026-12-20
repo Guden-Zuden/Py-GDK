@@ -1,11 +1,10 @@
-from ..base import *
-from .. import profile as _profile
-from .. import colors as _colors
-from .. import animator as _animator
-from . import base as _base
 
 import pygame as _pg
-from typing import Optional as _Optional
+
+from .. import animator as _animator
+from .. import profile as _profile
+from ..base import *
+from . import base as _base
 
 
 class Box(_base.Element):
@@ -19,7 +18,7 @@ class Box(_base.Element):
         color: gdk_color,
         padding: Padding | None = None,
         border: Border | None = None,
-        animator: _Optional[_animator.GAnimator] = None,
+        animator: _animator.GAnimator | None = None,
     ) -> None:
         if padding is None:
             padding = _profile.default_padding

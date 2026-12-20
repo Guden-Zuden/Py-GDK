@@ -1,31 +1,22 @@
 """Normally, we import this file with wild card."""
 
 from __future__ import annotations
-from typing import TYPE_CHECKING as _TYPE_CHECKING
-
-import pygame as _pg
-from typing import (
-    Self as _Self,
-    Optional as _Optional,
-    Callable as _Callable,
-    overload as _overload,
-    Annotated as _Annotated,
-)
-from functools import wraps as _wraps
-from enum import Flag as _Flag, auto as _auto
-import copy as _copy
 
 import logging as _logging
+from collections.abc import Callable as _Callable
+from functools import wraps as _wraps
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+from typing import Self as _Self
+from typing import overload as _overload
+
+import pygame as _pg
 
 logger = _logging.getLogger(__name__)
 
 from pygdk.animator import GAnimator
 
+from .. import event, mouse, profile
 from ..base import *
-from .. import profile
-from .. import event, mouse
-from .. import colors
-from ..time import BenchMark as _BenchMark
 
 if _TYPE_CHECKING:
     from ..animator import GAnimator
@@ -59,7 +50,7 @@ def _uv2pos(
     uv: tuple[float, float],
     width: float,
     height: float,
-    anchor: _Optional[Anchor] = None,
+    anchor: Anchor | None = None,
 ) -> Vec2:
     pos = Vec2(
         profile.width / 2 + profile.width / 2 * uv[0] - width / 2,
@@ -86,7 +77,7 @@ def _uv2pos_elm(
     height: float,
     parent_width: float,
     parent_height: float,
-    anchor: _Optional[Anchor] = None,
+    anchor: Anchor | None = None,
 ) -> Vec2:
     pos = Vec2(
         parent_width / 2 + parent_width / 2 * uv[0] - width / 2,
@@ -141,9 +132,9 @@ class Element:
         height: float,
         *,
         padding: Padding,
-        border: _Optional[Border] = None,
-        animator: _Optional["GAnimator"] = None,
-        feedback_option: _Optional[FeedbackOption] = None,
+        border: Border | None = None,
+        animator: GAnimator | None = None,
+        feedback_option: FeedbackOption | None = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
         self._frame = Frame(self)
@@ -162,23 +153,23 @@ class Element:
         self._padding = padding
         self._border = border
 
-        self.parent: _Optional[object] = None
+        self.parent: object | None = None
         self.children: list[Element] = []
-        self._stick_target: _Optional[Element] = None
-        self._stick_direction: _Optional[Direction] = None
-        self._stick_target_layout_signature: _Optional[tuple[object, ...]] = None
-        self._stick_parent_layout_signature: _Optional[tuple[object, ...]] = None
+        self._stick_target: Element | None = None
+        self._stick_direction: Direction | None = None
+        self._stick_target_layout_signature: tuple[object, ...] | None = None
+        self._stick_parent_layout_signature: tuple[object, ...] | None = None
 
         # properties
         self.visible = True
 
         # event callbacks
-        self.callback_enter: _Optional[_Callable] = None
-        self.callback_leave: _Optional[_Callable] = None
-        self.callback_mousewheelscrolled: _Optional[_Callable] = None
-        self.callback_hovered: _Optional[_Callable] = None
-        self.callback_pressed: _Optional[_Callable] = None
-        self.callback_clicked: _Optional[_Callable] = None
+        self.callback_enter: _Callable | None = None
+        self.callback_leave: _Callable | None = None
+        self.callback_mousewheelscrolled: _Callable | None = None
+        self.callback_hovered: _Callable | None = None
+        self.callback_pressed: _Callable | None = None
+        self.callback_clicked: _Callable | None = None
 
         # dirty flags
         self._dirty = True
@@ -199,7 +190,7 @@ class Element:
                 "An element cannot stick to itself or one of its children."
             )
 
-        current: _Optional[Element] = target
+        current: Element | None = target
         visited: set[Element] = set()
         while current is not None and current not in visited:
             if current is self:
@@ -362,12 +353,12 @@ class Element:
                         ),
                         width,
                     )
-        logger.debug(f"Drawn: %s", self)
+        logger.debug("Drawn: %s", self)
 
     def should_flush(self):
         return self.visible
 
-    def _get_baseline_offset(self) -> _Optional[float]:
+    def _get_baseline_offset(self) -> float | None:
         return None
 
     def _flush_into(self, surface: _pg.Surface, parent_pos: Vec2):
@@ -396,7 +387,7 @@ class Element:
             # Restore previous clip
             surface.set_clip(pre_clip)
 
-    def flush(self, surface: _Optional[_pg.Surface] = None):
+    def flush(self, surface: _pg.Surface | None = None):
         """
         #### Description
             If self is child element, draw on parent's surface.
@@ -471,7 +462,7 @@ class Element:
         self._click_feedback_surface = _pg.Surface(self.size.tuple, _pg.SRCALPHA)
         self._click_feedback_surface.fill(self._click_feedback_color)
 
-        logger.debug(f"Surface was created: %s", self)
+        logger.debug("Surface was created: %s", self)
 
     def collide_pos(self, pos: Vec2):
         return self.surface.get_rect().move(self.abs_pos.tuple).collidepoint(pos.tuple)
@@ -488,11 +479,9 @@ class Element:
 
     def on_update(self):
         """Called before update."""
-        pass
 
     def on_draw(self):
         """Called before draw."""
-        pass
 
     # event callback decorators
     def OnEnter(self):
@@ -695,7 +684,8 @@ class Frame(event.EventObject):
     """
 
     _event_phase = event.EventPhase.Element
-    g_hovering: _Optional[Frame] = None
+    g_hovering: Frame | None = None
+    g_focusing: Frame | None = None
 
     @staticmethod
     def _reset_g_flag():
@@ -705,6 +695,8 @@ class Frame(event.EventObject):
         self.element = element
         self.hovering = False
         self.clicking = False
+        self.focusing = False
+        self.focusable = False
 
     def update(self):
         last_hovering = self.hovering  # for enter and leave detecting
@@ -747,7 +739,7 @@ class Frame(event.EventObject):
         """
         if Frame.g_hovering is not self:
             return
-        element: _Optional[Element] = self.element
+        element: Element | None = self.element
         is_shift = event.getMod().isShift()
 
         while element is not None:
@@ -771,8 +763,15 @@ class Frame(event.EventObject):
     @event.OnMousebuttonDown(mouse.left)
     def on_mousebuttondown(self, e):
         if Frame.g_hovering is not self:
+            if self.focusable:
+                self.focusing = False
+                Frame.g_focusing = None
             return
         e.stop_propagation()
+
+        if self.focusable:
+            self.focusing = True
+            Frame.g_focusing = self
 
     @event.OnMousebuttonUp(mouse.left)
     def on_mousebuttonup(self, e):
@@ -781,6 +780,9 @@ class Frame(event.EventObject):
         if self.element.callback_clicked:
             self.element.callback_clicked()
         e.stop_propagation()
+
+    def set_focusable(self):
+        self.focusable = True
 
 
 class PanelBase(Element):

@@ -2,9 +2,9 @@
 Group of functions used by package users.
 """
 
-from .base import *
 from . import layer as _layer
 from . import scene as _scene
+from .base import *
 
 
 def createLayer(layer_name: str):

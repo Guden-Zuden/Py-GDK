@@ -1,8 +1,8 @@
-from .base import *
+
 import pygame as _pg
-from typing import Optional as _Optional
 
 from . import event as _event
+from .base import *
 
 
 class Window(_event.EventObject):

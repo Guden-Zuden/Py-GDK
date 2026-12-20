@@ -1,18 +1,19 @@
-from .base import *
-from . import key, mouse
-from . import profile
+import sys as _sys
+from collections.abc import Callable as _Callable
+from dataclasses import dataclass as _dataclass
+from dataclasses import field as _field
+from enum import Enum as _Enum
+from enum import Flag as _Flag
+from enum import auto as _auto
+from typing import Any as _Any
+from typing import Self as _Self
+from typing import cast as _cast
 
 import pygame as _pygame
-import sys as _sys
-from enum import Flag as _Flag, Enum as _Enum, auto as _auto
-from dataclasses import dataclass as _dataclass, field as _field
-from typing import (
-    Callable as _Callable,
-    Any as _Any,
-    Self as _Self,
-    Optional as _Optional,
-    cast as _cast,
-)
+
+from . import key, mouse, profile
+from .base import *
+
 # TODO: Not complete yet. temporary.
 
 
@@ -388,6 +389,14 @@ def OnKeyup(key: key.KeyType) -> _EventDecorator:
     return _event_decorator(lambda func: EventManager.register_keyup(key, func))
 
 
+def OnTextInput() -> _EventDecorator:
+    return _event_decorator(lambda func: EventManager.register_textinput(func))
+
+
+def OnTextEditing() -> _EventDecorator:
+    return _event_decorator(lambda func: EventManager.register_textediting(func))
+
+
 def OnMousemove() -> _EventDecorator:
     return _event_decorator(EventManager.register_mousemove)
 
@@ -413,6 +422,8 @@ class EventType(_Flag):
     OnWindowResized = _auto()
     OnKeydown = _auto()
     OnKeyup = _auto()
+    OnTextInput = _auto()
+    OnTextEditing = _auto()
     OnMousebuttonDown = _auto()
     OnMousebuttonUp = _auto()
     OnMousemove = _auto()
@@ -428,6 +439,8 @@ _PYGAME_EVENT_TYPES: dict[int, EventType] = {
     _pygame.WINDOWRESIZED: EventType.OnWindowResized,
     _pygame.KEYDOWN: EventType.OnKeydown,
     _pygame.KEYUP: EventType.OnKeyup,
+    _pygame.TEXTINPUT: EventType.OnTextInput,
+    _pygame.TEXTEDITING: EventType.OnTextEditing,
     _pygame.MOUSEMOTION: EventType.OnMousemove,
     _pygame.MOUSEBUTTONDOWN: EventType.OnMousebuttonDown,
     _pygame.MOUSEBUTTONUP: EventType.OnMousebuttonUp,
@@ -478,7 +491,7 @@ class EventManager:
     def _handler_key(
         event_type: EventType,
         handler: HandlerBase,
-    ) -> tuple[EventType, _Callable[..., _Any], _Optional[int]]:
+    ) -> tuple[EventType, _Callable[..., _Any], int | None]:
         event_func = _get_event_callable(handler)
         if isinstance(handler, KeyHandler):
             trigger = handler.key
@@ -530,6 +543,20 @@ class EventManager:
         EventManager._register_handler(
             EventType.OnKeyup,
             KeyHandler(func, key.keyCode),
+        )
+
+    @staticmethod
+    def register_textinput(func: EventCallable) -> None:
+        EventManager._register_handler(
+            EventType.OnTextInput,
+            Handler(func),
+        )
+
+    @staticmethod
+    def register_textediting(func: EventCallable) -> None:
+        EventManager._register_handler(
+            EventType.OnTextEditing,
+            Handler(func),
         )
 
     @staticmethod

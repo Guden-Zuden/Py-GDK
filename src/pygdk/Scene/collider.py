@@ -1,12 +1,9 @@
-from typing import Any
 
 import pygame as _pg
-from enum import Enum as _Enum, auto as _auto
 
+from .. import time as _time
 from ..base import *
 from . import base as _base
-from . import entity as _entity
-from .. import time as _time
 
 
 class Collider:
@@ -219,7 +216,7 @@ class CollisionLayer:
                 case "exit":
                     callback = entity.callback_col_exit
                 case _:
-                    raise Exception(f"wrong event: event")
+                    raise Exception("wrong event: event")
 
             if callback is not None:
                 callback(other.entity)

@@ -1,6 +1,6 @@
 import os
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -89,7 +89,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
                 border=border,
                 padding=padding,
             ),
-            GDK.GUI.VerticalAlignContainer(
+            GDK.GUI.VContainer(
                 0,
                 0,
                 80,
@@ -98,7 +98,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
                 padding=padding,
                 border=border,
             ),
-            GDK.GUI.HorizontalAlignContainer(
+            GDK.GUI.HContainer(
                 0,
                 0,
                 80,
@@ -317,7 +317,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
         self.assertFalse(horizontal._dirty)
 
     def test_container_scroll_updates_its_scrollbar_thumb(self):
-        container = GDK.GUI.VerticalAlignContainer(
+        container = GDK.GUI.VContainer(
             0,
             0,
             100,
@@ -356,7 +356,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
             return GDK.GUI.Label(0, 0, text, text_style, padding=padding)
 
         vertical_item = make_label("Vertical")
-        vertical = GDK.GUI.VerticalAlignContainer(
+        vertical = GDK.GUI.VContainer(
             0,
             0,
             100,
@@ -367,7 +367,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
         )
 
         horizontal_item = make_label("Horizontal")
-        horizontal = GDK.GUI.HorizontalAlignContainer(
+        horizontal = GDK.GUI.HContainer(
             0,
             0,
             100,

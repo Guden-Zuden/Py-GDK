@@ -1,6 +1,6 @@
-from time import perf_counter
-from typing import Callable
+from collections.abc import Callable
 from contextlib import contextmanager
+from time import perf_counter
 
 from . import profile as _profile
 
@@ -15,7 +15,7 @@ __import__ = [
 
 def printTime(deltaTime: float):
     print(
-        f"Time: {'{:.4f}'.format(deltaTime)} \t FPS: {'{:.4f}'.format(1 / deltaTime)}"
+        f"Time: {f'{deltaTime:.4f}'} \t FPS: {f'{1 / deltaTime:.4f}'}"
     )
 
 

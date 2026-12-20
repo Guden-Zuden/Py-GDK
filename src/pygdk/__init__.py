@@ -20,32 +20,35 @@ Py-GDK(Python Game Developer Kits) is developed for making game.
 
 """
 
+import sys
+from typing import Optional as _Optional
+
+import pygame
+
+# experimental
+from . import (
+    GUI,
+    Debugger,
+    Scene,
+    animator,
+    colors,
+    event,
+    key,
+    layer,
+    mouse,
+    profile,
+    scene,
+    sound,
+    time,
+)
 from .base import *
 from .GUI.base import *
-from .utils import *
-
-from . import profile
-from . import layer
-from . import GUI
-from . import Scene
-from . import event, key, mouse
-from . import colors
-from . import sound
-from . import time
+from .log import *
 from .sprite import Sprite
-from . import animator
+from .utils import *
 from .window import (
     Window,
 )
-from . import scene
-
-# experimental
-from . import Debugger
-from .log import *
-
-import pygame
-import sys
-from typing import Optional as _Optional
 
 
 def init(
@@ -54,8 +57,8 @@ def init(
     width: int = 600,
     height: int = 400,
     mapSprite_size: int = 32,
-    window_width: _Optional[int] = None,
-    window_height: _Optional[int] = None,
+    window_width: int | None = None,
+    window_height: int | None = None,
 ):
     from . import core
 

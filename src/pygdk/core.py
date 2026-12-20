@@ -1,18 +1,14 @@
-from .base import *
-from . import scene
-from . import GUI
-from . import profile
-from . import event
-from . import layer
-from . import time
-from . import colors
-from . import Window
+import os as _os
+import sys as _sys
 
 import pygame as _pg
-import sys as _sys
+
+from . import GUI, Window, colors, event, layer, profile, scene, time
+from .base import *
 
 
 def init():
+    _os.environ.setdefault("SDL_IME_SHOW_UI", "1")
     _pg.init()
     _pg.mixer.init()
     _pg.display.set_caption(profile.title)

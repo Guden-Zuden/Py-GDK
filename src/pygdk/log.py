@@ -1,5 +1,4 @@
 import logging as _logging
-from enum import Enum as _Enum
 
 logger = _logging.getLogger("pygdk")
 

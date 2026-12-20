@@ -1,6 +1,8 @@
-from .base import *
-from pygame import constants as _cst
 from dataclasses import dataclass
+
+from pygame import constants as _cst
+
+from .base import *
 
 
 @dataclass

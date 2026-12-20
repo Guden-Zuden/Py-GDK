@@ -1,7 +1,6 @@
-import pygame as _pygame
 import pathlib as _pathlib
 
-from . import profile
+import pygame as _pygame
 
 
 class AudioManager:

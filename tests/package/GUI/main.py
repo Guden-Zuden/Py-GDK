@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pygdk as GDK
 
-
 ROOT = Path(__file__).resolve().parents[3]
 IMAGE_PATH = ROOT / "res" / "image" / "test.png"
 
@@ -16,11 +15,9 @@ text_style = GDK.TextAttributes("consolas", 16, GDK.colors.WHITE)
 hover_style = GDK.TextAttributes("consolas", 16, (0, 255, 255))
 
 toolbar = GDK.GUI.ToolBar(
-    0,
-    -1,
-    text_style,
-    GDK.Background(GDK.Color(55, 65, 80)),
-    GDK.Background(GDK.Color(75, 85, 100)),
+    textAttributes=text_style,
+    toolbar_background=GDK.Background(GDK.Color(55, 65, 80)),
+    dropdownMenu_background=GDK.Background(GDK.Color(75, 85, 100)),
     space=8,
 )
 toolbar.push_item(
@@ -52,15 +49,15 @@ layer.attach(
         hovered_textAttributes=hover_style,
     )
 )
-layer.attach(GDK.GUI.Box(-0.78, -0.48, 100, 54, GDK.colors.RED))
+layer.attach(GDK.GUI.Box(-0.78, -0.48, 100, 54, color=GDK.colors.RED))
 layer.attach(
     GDK.GUI.Button(
         -0.42,
         -0.48,
         150,
         54,
-        "Button",
-        text_style,
+        text="Button",
+        textAttributes=text_style,
         color=(60, 110, 190),
         callback_clicked=lambda: print("Button clicked"),
     )
@@ -79,7 +76,7 @@ layer.attach(
         -0.48,
         140,
         "ImageButton",
-        text_style,
+        textAttributes=text_style,
         image=GDK.GUI.Image(0, 0, IMAGE_PATH, 140),
         callback_clicked=lambda: print("ImageButton clicked"),
     )
@@ -91,13 +88,13 @@ vertical_items = [
         0,
         170,
         34,
-        f"Vertical item {index + 1}",
-        text_style,
+        text=f"Vertical item {index + 1}",
+        textAttributes=text_style,
         color=(50 + index * 8, 75, 105),
     )
     for index in range(8)
 ]
-vertical_container = GDK.GUI.VerticalAlignContainer(
+vertical_container = GDK.GUI.VContainer(
     -0.66,
     0.12,
     250,
@@ -110,7 +107,7 @@ vertical_container = GDK.GUI.VerticalAlignContainer(
 )
 layer.attach(vertical_container)
 
-horizontal_container = GDK.GUI.HorizontalAlignContainer(
+horizontal_container = GDK.GUI.HContainer(
     0,
     0.12,
     350,
@@ -122,8 +119,8 @@ horizontal_container = GDK.GUI.HorizontalAlignContainer(
             0,
             105,
             40,
-            f"Item {index + 1}",
-            text_style,
+            text=f"Item {index + 1}",
+            textAttributes=text_style,
             color=(55, 95, 140),
         )
         for index in range(5)
@@ -148,8 +145,8 @@ grid_container = GDK.GUI.GridContainer(
             0,
             72,
             40,
-            f"{index + 1}",
-            text_style,
+            text=f"{index + 1}",
+            textAttributes=text_style,
             color=(65, 85 + index * 5, 120),
         )
         for index in range(9)
@@ -178,10 +175,16 @@ tabs = GDK.GUI.TabContainer(
             ],
         ),
         GDK.TabProperty(
-            "Second",
-            [
+            name="Second",
+            items=[
                 GDK.GUI.Button(
-                    0, 0, 180, 36, "Second tab button", text_style, color=(70, 100, 140)
+                    0,
+                    0,
+                    180,
+                    36,
+                    text="Second tab button",
+                    textAttributes=text_style,
+                    color=(70, 100, 140),
                 )
             ],
         ),
@@ -198,7 +201,7 @@ layer.attach(
         0.58,
         GDK.Vec2(600, 18),
         GDK.Vec2(280, 18),
-        bar_style,
+        bar_style=bar_style,
     )
 )
 layer.attach(
@@ -207,7 +210,7 @@ layer.attach(
         0.58,
         GDK.Vec2(18, 600),
         GDK.Vec2(18, 180),
-        bar_style,
+        bar_style=bar_style,
     )
 )
 

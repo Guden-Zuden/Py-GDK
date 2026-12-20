@@ -1,14 +1,14 @@
-from typing import Optional as _Optional, Callable as _Callable, Sequence as _Sequence
+from collections.abc import Callable as _Callable
+from collections.abc import Sequence as _Sequence
+
 import pygame as _pg
 
-from ..base import *
-from .. import profile as _profile
-from . import base as _base
-from .. import sprite as _sprite
 from .. import animator as _animator
-from .. import time as _time
-from .. import event as _event
+from .. import profile as _profile
+from .. import sprite as _sprite
+from ..base import *
 from . import attachments as _attachments
+from . import base as _base
 from . import collider as _collider
 
 
@@ -21,11 +21,11 @@ class Entity(_base.EntityBase):
         height: float,
         movement_model: _attachments.MovementModelBase,
         sprite: _sprite.Sprite,
-        animator: _Optional[_animator.EAnimator] = None,
+        animator: _animator.EAnimator | None = None,
         collider: _Sequence[_collider.Collider] = (),
-        callback_col_enter: _Optional[_Callable] = None,
-        callback_col_stay: _Optional[_Callable] = None,
-        callback_col_leave: _Optional[_Callable] = None,
+        callback_col_enter: _Callable | None = None,
+        callback_col_stay: _Callable | None = None,
+        callback_col_leave: _Callable | None = None,
     ) -> None:
         super().__init__(
             x,

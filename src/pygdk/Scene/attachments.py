@@ -1,8 +1,8 @@
+from abc import abstractmethod as _abstractmethod
+
+from .. import event as _event
 from .. import time as _time
 from ..base import *
-from .. import event as _event
-
-from abc import abstractmethod as _abstractmethod
 
 
 class MovementModelBase:

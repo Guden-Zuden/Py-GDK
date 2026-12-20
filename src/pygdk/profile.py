@@ -2,21 +2,20 @@
 Contains Values to be used globally.
 """
 
+
 import pygame as _pg
 
 from .base import (
-    NullSurface,
-    Padding,
-    TextAttributes,
     Border,
+    Padding,
     ScrollBarStyle,
+    TextAttributes,
     colors,
-    Optional,
 )
 from .window import Window
 
-window: Optional[Window] = None
-clock: Optional[_pg.time.Clock] = None
+window: Window | None = None
+clock: _pg.time.Clock | None = None
 
 title: str = "GameDeveloperKits"
 fps: int = 60
@@ -26,7 +25,7 @@ window_width: int = 400
 window_height: int = 300
 
 default_fontsize: int = 20
-default_font: Optional[_pg.font.Font] = None
+default_font: _pg.font.Font | None = None
 default_padding = Padding(4)
 default_textAttributes = TextAttributes("msgothic", 20, (255, 255, 255))
 default_border = Border(0, colors.WHITE)

@@ -2,9 +2,8 @@ import unittest
 from unittest.mock import patch
 
 import pygame
-
-from pygdk.Scene.collider import Collider, ColliderType, CollisionLayer, Detector
 from pygdk.Scene.base import EntityBase
+from pygdk.Scene.collider import Collider, ColliderType, CollisionLayer, Detector
 
 
 class RectEntity(EntityBase):

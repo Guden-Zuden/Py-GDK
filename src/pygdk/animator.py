@@ -1,9 +1,10 @@
-from . import time as _time
-from . import GUI as _GUI
-
 from dataclasses import dataclass as _dataclass
-from typing import Optional as _Optional, Self as _Self
+from typing import Self as _Self
+
 import pytweening as _pytweening
+
+from . import GUI as _GUI
+from . import time as _time
 
 
 @_dataclass
@@ -52,7 +53,7 @@ class EAnimator:
     """Entity Animator"""
 
     def __init__(self, anim_datas: dict[str, EAnimData]) -> None:
-        self.current_anim: _Optional[EAnimData] = None
+        self.current_anim: EAnimData | None = None
         self.anim_datas: dict[str, EAnimData] = anim_datas
 
     def play(self, animation_name: str):
@@ -125,7 +126,7 @@ class GAnim_MoveTo(GAnimBase):
     """Move the object"""
 
     def __init__(
-        self, dx: float, dy: float, dt: float, easing: _Optional[EasingBase] = None
+        self, dx: float, dy: float, dt: float, easing: EasingBase | None = None
     ) -> None:
         super().__init__()
         self.dx = dx
@@ -174,7 +175,7 @@ class GAnim_Play(GAnimBase):
 
 class GAnimData:
     def __init__(self) -> None:
-        self.current_anim: _Optional[GAnimBase] = None
+        self.current_anim: GAnimBase | None = None
         self.anim_datas: list[GAnimBase] = []
         self.anim_index = 0
 
@@ -192,7 +193,7 @@ class GAnimData:
     def update(self, gui_component: _GUI.base.Element):
         if self.current_anim is None:
             if self.anim_datas == []:
-                raise Exception(f"[GAnimData]: Animation data is empty.")
+                raise Exception("[GAnimData]: Animation data is empty.")
 
             self.current_anim = self.anim_datas[self.anim_index]
 
@@ -216,7 +217,7 @@ class GAnimData:
         delta_x: float,
         delta_y: float,
         time: float,
-        easing: _Optional[EasingBase] = None,
+        easing: EasingBase | None = None,
     ) -> _Self:
         self.anim_datas.append(GAnim_MoveTo(delta_x, delta_y, time, easing))
         if self.current_anim is None:
@@ -232,7 +233,7 @@ class GAnimator:
     def __init__(self, gui_component: _GUI.base.Element) -> None:
         self.gui_component: _GUI.base.Element = gui_component
         self.anim_datas: dict[str, GAnimData] = {}
-        self.playing_anim_data: _Optional[GAnimData] = None
+        self.playing_anim_data: GAnimData | None = None
 
     def add_anim(self, anim_name: str, anim_data: GAnimData):
         self.anim_datas[anim_name] = anim_data
@@ -268,7 +269,7 @@ __all__ = [
     "EAnimData",
     "EAnimator",
     "EasingLinear",
-    "GAnim_MoveTo",
     "GAnimData",
+    "GAnim_MoveTo",
     "GAnimator",
 ]

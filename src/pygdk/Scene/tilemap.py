@@ -1,13 +1,10 @@
-from .. import sprite as _sprite
-from .. import profile as _profile
-from ..base import *
-from . import entity as _entity
-
 import json
-import os
-from typing import Optional as _Optional
-from dataclasses import dataclass as _dataclass
 import pathlib
+from dataclasses import dataclass as _dataclass
+
+from .. import profile as _profile
+from .. import sprite as _sprite
+from ..base import *
 
 
 class MapDataManager:
@@ -109,7 +106,7 @@ def _get_viewport(map_w: int, map_h: int, offset_x: float, offset_y: float):
 
 
 class Tilemap:
-    def __init__(self, sprite: _Optional[_sprite.Sprite] = None) -> None:
+    def __init__(self, sprite: _sprite.Sprite | None = None) -> None:
         self.x, self.y = 0, 0
 
         if sprite:
@@ -117,7 +114,7 @@ class Tilemap:
         else:
             self.map_sprite = _sprite.Sprite()
 
-        self.map_data: _Optional[MapData] = None
+        self.map_data: MapData | None = None
         self.collision_data: list[list[int]] = []
         self.viewport = _Viewport(0, 0, 0, 0)
 
@@ -141,8 +138,8 @@ class Tilemap:
 
                 self.__loaded = True
 
-            except KeyError as e:
-                raise Exception(f"This map data is wrong format.")
+            except KeyError:
+                raise Exception("This map data is wrong format.")
             except Exception as e:
                 raise Exception(f"Failed to load map json file: {e}")
 
