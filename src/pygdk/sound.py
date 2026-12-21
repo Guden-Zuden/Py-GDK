@@ -1,4 +1,5 @@
 import pathlib as _pathlib
+from typing import ClassVar as _ClassVar
 
 import pygame as _pygame
 
@@ -11,12 +12,12 @@ class AudioManager:
     Be careful with your ears.
     """
 
-    se_stack: list[tuple[str, _pygame.mixer.Sound]] = []
-    bgm_stack: list[tuple[str, _pygame.mixer.Sound]] = []
-    playing_bgm_index = -1
+    se_stack: _ClassVar[list[tuple[str, _pygame.mixer.Sound]]] = []
+    bgm_stack: _ClassVar[list[tuple[str, _pygame.mixer.Sound]]] = []
+    playing_bgm_index: _ClassVar[int] = -1
 
-    __se_volume = 0.1
-    __bgm_volume = 0.1
+    __se_volume: _ClassVar[float] = 0.1
+    __bgm_volume: _ClassVar[float] = 0.1
 
     @staticmethod
     def load_se(name: str, filepath: str | _pathlib.Path):
@@ -30,20 +31,18 @@ class AudioManager:
 
     @staticmethod
     def play_se(name: str, max_time: int = 0, fade_ms: int = 0):
-        index = [name for name, sound in AudioManager.se_stack].index(name)
+        index = [loaded_name for loaded_name, _ in AudioManager.se_stack].index(name)
         sound = AudioManager.se_stack[index][1]
 
         sound.stop()
         sound.set_volume(AudioManager.__se_volume)
         sound.play(maxtime=max_time, fade_ms=fade_ms)
 
-        AudioManager.se_stack[index][1].play(maxtime=max_time, fade_ms=fade_ms)
-
     @staticmethod
     def play_bgm(name: str):
         if AudioManager.playing_bgm_index != -1:
             AudioManager.bgm_stack[AudioManager.playing_bgm_index][1].stop()
-        index = [name for name, sound in AudioManager.bgm_stack].index(name)
+        index = [loaded_name for loaded_name, _ in AudioManager.bgm_stack].index(name)
         sound = AudioManager.bgm_stack[index][1]
 
         sound.set_volume(AudioManager.__bgm_volume)
@@ -53,7 +52,9 @@ class AudioManager:
     @staticmethod
     def stop_se(name: str):
         try:
-            index = [name for name, sound in AudioManager.se_stack].index(name)
+            index = [loaded_name for loaded_name, _ in AudioManager.se_stack].index(
+                name
+            )
             sound = AudioManager.se_stack[index][1]
             sound.stop()
         except ValueError:
