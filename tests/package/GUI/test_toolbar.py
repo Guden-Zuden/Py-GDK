@@ -1,10 +1,12 @@
 import os
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
+
 import pygdk as GDK
 
 
@@ -49,6 +51,15 @@ class TestToolBar(unittest.TestCase):
 
         self.assertTrue(button._frame.hovering)
         self.assertTrue(button._frame.clicking)
+
+    def test_hovered_button_sets_hand_cursor_once(self):
+        button = GDK.GUI.Button(0, 0, 64, 32, text="Test")
+        GDK.GUI.base.Frame.g_hovering = button._frame
+
+        with patch.object(pygame.mouse, "set_cursor") as set_cursor:
+            GDK.GUI.base._update_mouse_status()
+
+        set_cursor.assert_called_once_with(pygame.SYSTEM_CURSOR_HAND)
 
     def test_dropdown_draws_outside_toolbar_and_reuses_menu_buttons(self):
         called = []

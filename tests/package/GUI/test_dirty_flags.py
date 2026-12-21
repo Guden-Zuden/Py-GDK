@@ -6,6 +6,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
+
 import pygdk as GDK
 
 
@@ -33,7 +34,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
             0,
             64,
             32,
-            "Test",
+            text="Test",
             color=(120, 160, 200),
             border=GDK.Border(0, GDK.colors.WHITE),
             padding=GDK.Padding(0),
@@ -66,8 +67,8 @@ class TestGUIDirtyFlags(unittest.TestCase):
                 0,
                 48,
                 24,
-                text,
-                text_style,
+                text=text,
+                textAttributes=text_style,
                 color=(70, 90, 110),
                 border=border,
                 padding=padding,
@@ -76,16 +77,38 @@ class TestGUIDirtyFlags(unittest.TestCase):
         elements = [
             make_label("Label"),
             GDK.GUI.LinkLabel(0, 0, "Link", text_style, padding=padding),
-            GDK.GUI.Box(0, 0, 48, 24, (70, 90, 110), padding, border),
+            GDK.GUI.Box(
+                0,
+                0,
+                48,
+                24,
+                color=(70, 90, 110),
+                padding=padding,
+                border=border,
+            ),
             make_button("Button"),
-            GDK.GUI.Image(0, 0, image_path, 24, padding, border),
+            GDK.GUI.Image(
+                0,
+                0,
+                image_path,
+                24,
+                padding=padding,
+                border=border,
+            ),
             GDK.GUI.ImageButton(
                 0,
                 0,
                 48,
                 "ImageButton",
-                text_style,
-                image=GDK.GUI.Image(0, 0, image_path, 24, padding, border),
+                textAttributes=text_style,
+                image=GDK.GUI.Image(
+                    0,
+                    0,
+                    image_path,
+                    24,
+                    padding=padding,
+                    border=border,
+                ),
                 border=border,
                 padding=padding,
             ),
@@ -123,8 +146,8 @@ class TestGUIDirtyFlags(unittest.TestCase):
                 0,
                 100,
                 72,
-                GDK.Background((50, 60, 70)),
-                GDK.Background((80, 90, 100)),
+                tab_background=GDK.Background((50, 60, 70)),
+                selected_tab_background=GDK.Background((80, 90, 100)),
                 tab_textAttributes=text_style,
                 tab_properties=[
                     GDK.TabProperty("Tab", [make_label("Tab content")]),
@@ -148,7 +171,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
             ),
         ]
 
-        toolbar = GDK.GUI.ToolBar(0, 0, text_style, padding=padding, border=border)
+        toolbar = GDK.GUI.ToolBar(text_style, padding=padding, border=border)
         toolbar.push_item(GDK.ToolBarItemProperty("Menu", [("Action", lambda: None)]))
         elements.append(toolbar)
         return elements
@@ -249,8 +272,6 @@ class TestGUIDirtyFlags(unittest.TestCase):
 
     def test_toolbar_is_top_aligned_and_its_buttons_receive_input(self):
         toolbar = GDK.GUI.ToolBar(
-            0,
-            -1,
             GDK.TextAttributes("consolas", 14, GDK.colors.WHITE),
             padding=GDK.Padding(2),
         )
@@ -282,16 +303,16 @@ class TestGUIDirtyFlags(unittest.TestCase):
             0,
             GDK.Vec2(100, 300),
             GDK.Vec2(20, 60),
-            GDK.ScrollBarStyle(width=4),
-            GDK.Padding(0),
+            bar_style=GDK.ScrollBarStyle(width=4),
+            padding=GDK.Padding(0),
         )
         horizontal = GDK.GUI.HorizontalScrollBar(
             0,
             0,
             GDK.Vec2(300, 100),
             GDK.Vec2(60, 20),
-            GDK.ScrollBarStyle(width=4),
-            GDK.Padding(0),
+            bar_style=GDK.ScrollBarStyle(width=4),
+            padding=GDK.Padding(0),
         )
 
         vertical.update()
@@ -328,7 +349,7 @@ class TestGUIDirtyFlags(unittest.TestCase):
                     0,
                     40,
                     20,
-                    f"Item {index}",
+                    text=f"Item {index}",
                     padding=GDK.Padding(0),
                 )
                 for index in range(4)

@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from .. import time as _time
 from ..base import *
 from ..time import Timer as _Timer
 from . import attachments as _attachments
@@ -62,6 +63,9 @@ class EntityBase:
             vel = self.movement_model.velocity.normalized * min(
                 vel.distance(), self.movement_model.max_speed
             )
+            if not self.colliders:
+                self.pos.x += vel.x * _time.dt
+                self.pos.y += vel.y * _time.dt
 
         self._timer.reset()
 

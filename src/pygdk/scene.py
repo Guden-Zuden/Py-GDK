@@ -25,7 +25,7 @@ class Scene:
         self._camera_stack: dict[str, Camera] = {}
         self._entity_stack: list[_Scene.EntityBase] = []
 
-        self.col_manager = _Scene.collider.CollisionManager()
+        self.col_manager = _Scene.collider.CollisionManager(tilemap)
 
     def attach(self, *entities: _Scene.EntityBase):
         from .Scene.camera import Camera
@@ -45,6 +45,9 @@ class Scene:
 
     def set_camera(self, name: str):
         self.current_camera = self._camera_stack[name]
+
+    def set_tilemap(self, tilemap: _Scene.Tilemap):
+        self._tilemap = tilemap
 
     def update(self):
         with _BenchMark(f"{self}.update()"):

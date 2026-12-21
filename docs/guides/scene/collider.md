@@ -19,5 +19,8 @@ scene.col_manager.push("world", collision_layer)
 
 `SOLID` colliders participate in collision resolution.
 `TRIGGER` colliders detect overlaps without physical resolution.
+When a `Scene` has a `Tilemap`, its non-zero `collision` layer tiles also block
+`SOLID` colliders. Entities without colliders still move according to their
+movement model, but do not participate in collision detection.
 
 [Back to guides](../../guides.md)

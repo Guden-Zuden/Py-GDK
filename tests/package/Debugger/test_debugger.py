@@ -6,6 +6,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
+
 import pygdk as GDK
 
 
@@ -41,9 +42,9 @@ class TestDebugger(unittest.TestCase):
             0,
             width,
             height,
-            (50, 80, 110),
-            GDK.Padding(0),
-            GDK.Border(0, GDK.colors.WHITE),
+            color=(50, 80, 110),
+            padding=GDK.Padding(0),
+            border=GDK.Border(0, GDK.colors.WHITE),
         )
 
     def test_gui_debugger_refreshes_nested_component_tree(self):

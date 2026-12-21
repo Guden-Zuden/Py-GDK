@@ -5,6 +5,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
+
 import pygdk as GDK
 
 
@@ -67,8 +68,8 @@ class TestTextBaseline(unittest.TestCase):
                 0,
                 80,
                 40,
-                "gyp",
-                GDK.TextAttributes(font, 18, GDK.colors.WHITE),
+                text="gyp",
+                textAttributes=GDK.TextAttributes(font, 18, GDK.colors.WHITE),
                 padding=padding,
             )
             for font in ("consolas", "msgothic")

@@ -121,6 +121,7 @@ class Label(_base.Element):
             size,
         ) = self._create_text_cache(textAttributes)
         if self.size.tuple != size.tuple:
+            position = self.pos.copy()
             self.size = size
             if self.parent is None:
                 pos = _base._uv2pos(
@@ -128,6 +129,8 @@ class Label(_base.Element):
                 )
                 if self.pos.tuple != pos.tuple:
                     self.pos = pos
+            elif not isinstance(self.parent, _base.Element):
+                self.pos = position
         self._rendered_attributes = textAttributes
         self._rendered_attributes_key = self._text_attributes_key(textAttributes)
         self._text_dirty = False

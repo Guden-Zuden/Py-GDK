@@ -1,9 +1,11 @@
 
 import pygame as _pg
 
+from .. import profile as _profile
 from .. import time as _time
 from ..base import *
 from . import base as _base
+from . import tilemap as _tilemap
 
 
 class Collider:
@@ -55,10 +57,61 @@ class Collider:
 
 
 class TilemapCollider:
-    """Not implemented yet."""
+    """Resolves solid entity colliders against non-zero collision-map tiles."""
 
-    def __init__(self, tilemap):
+    def __init__(self, tilemap: _tilemap.Tilemap | None = None):
         self.tilemap = tilemap
+
+    def resolve_axis(self, collider: Collider, axis: str) -> bool:
+        tilemap = self.tilemap
+        if tilemap is None or not tilemap.collision_data:
+            return False
+
+        rect = collider.rect
+        tile_size = _profile.sprite_size
+        if tile_size <= 0:
+            raise ValueError("sprite_size must be positive for tilemap collision.")
+
+        start_x = max(0, rect.left // tile_size)
+        end_x = (rect.right - 1) // tile_size
+        start_y = max(0, rect.top // tile_size)
+        end_y = min(
+            len(tilemap.collision_data) - 1,
+            (rect.bottom - 1) // tile_size,
+        )
+
+        collisions: list[_pg.Rect] = []
+        for tile_y in range(start_y, end_y + 1):
+            row = tilemap.collision_data[tile_y]
+            for tile_x in range(start_x, min(end_x, len(row) - 1) + 1):
+                if row[tile_x] > 0:
+                    tile_rect = _pg.Rect(
+                        tile_x * tile_size,
+                        tile_y * tile_size,
+                        tile_size,
+                        tile_size,
+                    )
+                    if rect.colliderect(tile_rect):
+                        collisions.append(tile_rect)
+
+        if not collisions:
+            return False
+
+        entity = collider.entity
+        velocity = entity.movement_model.velocity
+        if axis == "x":
+            if velocity.x > 0:
+                entity.pos.x -= rect.right - min(tile.left for tile in collisions)
+            elif velocity.x < 0:
+                entity.pos.x += max(tile.right for tile in collisions) - rect.left
+            velocity.x = 0
+        else:
+            if velocity.y > 0:
+                entity.pos.y -= rect.bottom - min(tile.top for tile in collisions)
+            elif velocity.y < 0:
+                entity.pos.y += max(tile.bottom for tile in collisions) - rect.top
+            velocity.y = 0
+        return True
 
 
 # Collision Detector: detect overlapping entity
@@ -75,7 +128,12 @@ class Resolver:
     """Resolve collisions."""
 
     @staticmethod
-    def resolve(current_col: Collider, other_cols: list[Collider], dt: float):
+    def resolve(
+        current_col: Collider,
+        other_cols: list[Collider],
+        dt: float,
+        tilemap_collider: TilemapCollider | None = None,
+    ):
         if not current_col.enabled:
             return
 
@@ -85,44 +143,59 @@ class Resolver:
         entity = current_col.entity
         if entity is None:
             return
+        velocity = entity.movement_model.velocity
 
         # X axis
-        entity.pos.x += entity.movement_model.velocity.x * dt
+        entity.pos.x += velocity.x * dt
 
         for other_col in other_cols:
-            if other_col is current_col or not other_col.enabled:
+            if (
+                other_col is current_col
+                or other_col.entity is entity
+                or not other_col.enabled
+            ):
                 continue
 
             if other_col.collider_type == ColliderType.TRIGGER:
                 continue
 
             if Detector.detect(current_col, other_col):
-                if entity.velocity.x > 0:
+                if velocity.x > 0:
                     entity.pos.x -= current_col.rect.right - other_col.rect.left
-                    entity.velocity.x = 0
+                    velocity.x = 0
 
-                elif entity.velocity.x < 0:
+                elif velocity.x < 0:
                     entity.pos.x += other_col.rect.right - current_col.rect.left
-                    entity.velocity.x = 0
+                    velocity.x = 0
+
+        if tilemap_collider is not None:
+            tilemap_collider.resolve_axis(current_col, "x")
 
         # Y axis
-        entity.pos.y += entity.movement_model.velocity.y * dt
+        entity.pos.y += velocity.y * dt
 
         for other_col in other_cols:
-            if other_col is current_col or not other_col.enabled:
+            if (
+                other_col is current_col
+                or other_col.entity is entity
+                or not other_col.enabled
+            ):
                 continue
 
             if other_col.collider_type == ColliderType.TRIGGER:
                 continue
 
             if Detector.detect(current_col, other_col):
-                if entity.velocity.y > 0:
+                if velocity.y > 0:
                     entity.pos.y -= current_col.rect.bottom - other_col.rect.top
-                    entity.velocity.y = 0
+                    velocity.y = 0
 
-                elif entity.velocity.y < 0:
+                elif velocity.y < 0:
                     entity.pos.y += other_col.rect.bottom - current_col.rect.top
-                    entity.velocity.y = 0
+                    velocity.y = 0
+
+        if tilemap_collider is not None:
+            tilemap_collider.resolve_axis(current_col, "y")
 
 
 # Collision Layer
@@ -237,35 +310,48 @@ class CollisionLayer:
         for pair in exited:
             self._dispatch_collision_event(pair, "exit")
 
-    def solve(self):
+    def solve(self, tilemap_collider: TilemapCollider | None = None):
         self._prev_pairs = self._curr_pairs
 
+        entities: dict[_base.EntityBase, list[Collider]] = {}
         for collider in self.colliders:
-            if not collider.enabled:
+            if collider.enabled and collider.entity is not None:
+                entities.setdefault(collider.entity, []).append(collider)
+
+        for entity, colliders in entities.items():
+            solid_collider = next(
+                (
+                    collider
+                    for collider in colliders
+                    if collider.collider_type == ColliderType.SOLID
+                ),
+                None,
+            )
+            if solid_collider is None:
+                velocity = entity.movement_model.velocity
+                entity.pos.x += velocity.x * _time.dt
+                entity.pos.y += velocity.y * _time.dt
                 continue
 
-            if collider.collider_type == ColliderType.TRIGGER:
-                collider.entity.pos.x += (
-                    collider.entity.movement_model.velocity.x * _time.dt
-                )
-                collider.entity.pos.y += (
-                    collider.entity.movement_model.velocity.y * _time.dt
-                )
-                continue
-
-            Resolver.resolve(collider, self.colliders, _time.dt)
+            Resolver.resolve(
+                solid_collider,
+                self.colliders,
+                _time.dt,
+                tilemap_collider,
+            )
 
         self._update_collision_events()
 
 
 # Collision Manager Class
 class CollisionManager:
-    def __init__(self) -> None:
+    def __init__(self, tilemap: _tilemap.Tilemap | None = None) -> None:
         self.collision_layers: dict[str, CollisionLayer] = {}
+        self.tilemap_collider = TilemapCollider(tilemap)
 
     def push(self, layer_name: str, collision_layer: CollisionLayer):
         self.collision_layers[layer_name] = collision_layer
 
     def update(self):
-        for layer_name, col_layer in self.collision_layers.items():
-            col_layer.solve()
+        for col_layer in self.collision_layers.values():
+            col_layer.solve(self.tilemap_collider)

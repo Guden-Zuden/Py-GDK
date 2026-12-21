@@ -101,16 +101,15 @@ def _uv2pos_elm(
 def _update_mouse_status():
     from . import Button, ImageButton, LinkLabel, TextInput
 
-    if Frame.g_hovering and isinstance(
-        Frame.g_hovering.element, (Button, ImageButton, LinkLabel)
-    ):
-        _pg.mouse.set_cursor(_pg.SYSTEM_CURSOR_HAND)
-    if Frame.g_hovering and isinstance(
-        Frame.g_hovering.element, (TextInput)
-    ):
-        _pg.mouse.set_cursor(_pg.SYSTEM_CURSOR_IBEAM)
+    if Frame.g_hovering is None:
+        cursor = _pg.SYSTEM_CURSOR_ARROW
+    elif isinstance(Frame.g_hovering.element, TextInput):
+        cursor = _pg.SYSTEM_CURSOR_IBEAM
+    elif isinstance(Frame.g_hovering.element, (Button, ImageButton, LinkLabel)):
+        cursor = _pg.SYSTEM_CURSOR_HAND
     else:
-        _pg.mouse.set_cursor(_pg.SYSTEM_CURSOR_ARROW)
+        cursor = _pg.SYSTEM_CURSOR_ARROW
+    _pg.mouse.set_cursor(cursor)
 
 
 class Element:

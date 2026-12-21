@@ -2,8 +2,18 @@ import unittest
 from unittest.mock import patch
 
 import pygame
+
+from pygdk import profile, time
+from pygdk.Scene.attachments import MovementModelMob
 from pygdk.Scene.base import EntityBase
-from pygdk.Scene.collider import Collider, ColliderType, CollisionLayer, Detector
+from pygdk.Scene.collider import (
+    Collider,
+    ColliderType,
+    CollisionLayer,
+    CollisionManager,
+    Detector,
+)
+from pygdk.Scene.tilemap import Tilemap
 
 
 class RectEntity(EntityBase):
@@ -82,6 +92,48 @@ class TestCollisionPairs(unittest.TestCase):
 
         self.assertEqual(first_pairs, {(collider_a, collider_b)})
         self.assertEqual(second_pairs, first_pairs)
+
+    def test_solid_collider_is_blocked_by_nonzero_tile(self):
+        tilemap = Tilemap()
+        tilemap.collision_data = [[0, 1]]
+        entity = EntityBase(5, 5, 8, 8, MovementModelMob(0, 10, 0))
+        entity.movement_model.set_force(1, 0)
+        collider = Collider(entity, ColliderType.SOLID)
+        layer = CollisionLayer()
+        layer.attach(collider)
+        manager = CollisionManager(tilemap)
+        manager.push("world", layer)
+
+        with patch.object(profile, "sprite_size", 10), patch.object(time, "dt", 1):
+            manager.update()
+
+        self.assertEqual(entity.pos.x, 6)
+        self.assertEqual(entity.movement_model.velocity.x, 0)
+
+    def test_solid_colliders_resolve_using_movement_model_velocity(self):
+        moving_entity = EntityBase(5, 5, 8, 8, MovementModelMob(0, 10, 0))
+        moving_entity.movement_model.set_force(1, 0)
+        blocking_entity = EntityBase(16, 5, 8, 8)
+        layer = CollisionLayer()
+        layer.attach(
+            Collider(moving_entity, ColliderType.SOLID),
+            Collider(blocking_entity, ColliderType.SOLID),
+        )
+
+        with patch.object(time, "dt", 1):
+            layer.solve()
+
+        self.assertEqual(moving_entity.pos.x, 8)
+        self.assertEqual(moving_entity.movement_model.velocity.x, 0)
+
+    def test_entity_without_collider_moves_during_update(self):
+        entity = EntityBase(0, 0, 8, 8, MovementModelMob(0, 20, 0))
+        entity.movement_model.set_force(0.5, -0.5)
+
+        with patch.object(time, "dt", 0.5):
+            entity.update()
+
+        self.assertEqual(entity.pos.tuple, (5, -5))
 
 
 if __name__ == "__main__":

@@ -69,9 +69,9 @@ class DebuggerPanel(_GUI.TabContainer):
             0,
             width,
             height,
-            Background((24, 24, 24)),
-            Background((0, 90, 90)),
-            Background((18, 18, 18)),
+            tab_background=Background((24, 24, 24)),
+            selected_tab_background=Background((0, 90, 90)),
+            tabitems_background=Background((18, 18, 18)),
             tab_textAttributes=TextAttributes(
                 _profile.default_textAttributes.Font,
                 12,

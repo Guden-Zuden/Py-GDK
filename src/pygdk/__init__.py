@@ -21,6 +21,7 @@ Py-GDK(Python Game Developer Kits) is developed for making game.
 """
 
 import sys
+from pathlib import Path as _Path
 from typing import Optional as _Optional
 
 import pygame
@@ -94,6 +95,33 @@ def exit():
     from . import core
 
     core.exit()
+
+
+def open_tilemap_editor(
+    tileset_path: str | _Path | None = None,
+    map_path: str | _Path = "map.pgmap",
+    *,
+    width: int = 20,
+    height: int = 15,
+    tile_size: int | None = None,
+    sprite_padding: int = 0,
+    offset_x: int = 0,
+    offset_y: int = 0,
+) -> None:
+    """Open the standalone tilemap editor, optionally with an initial tile sheet."""
+    from . import profile
+    from .Editor import open_editor
+
+    open_editor(
+        tileset_path,
+        map_path,
+        width=width,
+        height=height,
+        tile_size=profile.sprite_size if tile_size is None else tile_size,
+        sprite_padding=sprite_padding,
+        offset_x=offset_x,
+        offset_y=offset_y,
+    )
 
 
 @event.OnWindowResized()
