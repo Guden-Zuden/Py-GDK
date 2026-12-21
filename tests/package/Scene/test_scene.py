@@ -16,6 +16,20 @@ from pygdk.scene import Scene, SceneManager
 
 
 class TestScene(unittest.TestCase):
+    def test_entity_kill_marks_entity_dead_and_removes_it_from_scene(self):
+        scene = Scene()
+        entity = EntityBase(0, 0, 10, 10)
+        scene.attach(entity)
+
+        entity.kill()
+
+        self.assertTrue(entity.is_killed)
+        self.assertFalse(entity.is_alive)
+
+        scene.update()
+
+        self.assertEqual(scene._entity_stack, [])
+
     def test_attach_entity_is_idempotent(self):
         scene = Scene()
         entity = EntityBase(0, 0, 10, 10)

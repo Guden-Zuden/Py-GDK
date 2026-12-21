@@ -17,6 +17,9 @@ class Camera(_base.EntityBase):
         self.smoothing = smoothing  # fraction of remaining distance per 1/60 second
 
     def update(self):
+        if self.is_killed:
+            return
+
         if self.following_entity:
             alpha = 1 - (1 - self.smoothing) ** (_time.dt * 60)
             self.pos += (self.following_entity.pos - self.pos) * alpha

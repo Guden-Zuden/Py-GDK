@@ -42,11 +42,17 @@ class Entity(_base.EntityBase):
         self.animator = animator
 
     def update(self):
+        if self.is_killed:
+            return
+
         super().update()
         if self.animator:
             self.animator.update()
 
     def draw(self, view_position: Vec2):
+        if self.is_killed:
+            return
+
         super().draw(view_position)
 
         screen_pos = self.pos - view_position

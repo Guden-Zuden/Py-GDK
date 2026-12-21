@@ -32,6 +32,7 @@ class EntityBase:
         callback_col_leave: _Callable[[EntityBase], None] | None = None,
     ) -> None:
         self._timer = _Timer()
+        self._killed = False
         self.pos = Vec2(x, y)
         self.velocity = Vec2(0, 0)
 
@@ -53,7 +54,31 @@ class EntityBase:
             callback_col_leave
         )
 
+    @property
+    def is_killed(self) -> bool:
+        return self._killed
+
+    @property
+    def is_alive(self) -> bool:
+        return not self._killed
+
+    @property
+    def killed(self) -> bool:
+        return self._killed
+
+    def kill(self) -> None:
+        """Stop this entity and remove it from its scene and colliders."""
+        if self._killed:
+            return
+
+        self._killed = True
+        for collider in self.colliders:
+            collider.enabled = False
+
     def update(self):
+        if self._killed:
+            return
+
         self._timer.update()
 
         if self.movement_model:

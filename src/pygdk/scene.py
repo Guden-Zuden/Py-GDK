@@ -35,6 +35,8 @@ class Scene:
         for entity in entities:
             if not isinstance(entity, self.PERMISSIONS):
                 raise AttachPermissionError(entity, self)
+            if entity.is_killed:
+                continue
             if isinstance(entity, Camera):
                 if not isinstance(entity.name, str) or not entity.name.strip():
                     raise ValueError("Camera name must be a non-empty string.")
@@ -64,8 +66,54 @@ class Scene:
         self._tilemap = tilemap
         self.col_manager.tilemap_collider.tilemap = tilemap
 
+    def _purge_killed_entities(self) -> None:
+        killed_entities = {
+            id(entity)
+            for entity in self._entity_stack
+            if entity.is_killed
+        }
+        if not killed_entities:
+            return
+
+        self._entity_stack = [
+            entity
+            for entity in self._entity_stack
+            if not entity.is_killed
+        ]
+
+        for name, camera in list(self._camera_stack.items()):
+            if camera.is_killed:
+                del self._camera_stack[name]
+        if self.current_camera is not None and self.current_camera.is_killed:
+            self.current_camera = None
+
+        for camera in self._camera_stack.values():
+            if (
+                camera.following_entity is not None
+                and id(camera.following_entity) in killed_entities
+            ):
+                camera.following_entity = None
+
+        for collision_layer in self.col_manager.collision_layers.values():
+            collision_layer.colliders = [
+                collider
+                for collider in collision_layer.colliders
+                if collider.entity is not None
+                and not collider.entity.is_killed
+            ]
+            collision_layer._prev_pairs = {
+                pair
+                for pair in collision_layer._prev_pairs
+                if pair[0].entity is not None
+                and not pair[0].entity.is_killed
+                and pair[1].entity is not None
+                and not pair[1].entity.is_killed
+            }
+            collision_layer._curr_pairs = set()
+
     def update(self) -> None:
         with _BenchMark(f"{self}.update()"):
+            self._purge_killed_entities()
             if self._tilemap:
                 self._tilemap.update()
 
@@ -73,12 +121,14 @@ class Scene:
                 with _BenchMark(f"{entity}.update()"):
                     entity.update()
 
+            self._purge_killed_entities()
             self.col_manager.update()
 
             if self.current_camera:
                 self.current_camera.update()
 
     def draw(self) -> None:
+        self._purge_killed_entities()
         camera = self.current_camera
         if camera is not None:
             window = profile.window

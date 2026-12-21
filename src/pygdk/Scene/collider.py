@@ -223,7 +223,11 @@ class CollisionLayer:
         pairs: set[tuple[Collider, Collider]] = set()  # [0] collides to [1]
         colliders: list[tuple[int, Collider, _pg.Rect]] = []
         for index, collider in enumerate(self.colliders):
-            if not collider.enabled or collider.entity is None:
+            if (
+                not collider.enabled
+                or collider.entity is None
+                or collider.entity.is_killed
+            ):
                 continue
 
             rect = collider.rect
@@ -315,7 +319,11 @@ class CollisionLayer:
 
         entities: dict[_base.EntityBase, list[Collider]] = {}
         for collider in self.colliders:
-            if collider.enabled and collider.entity is not None:
+            if (
+                collider.enabled
+                and collider.entity is not None
+                and not collider.entity.is_killed
+            ):
                 entities.setdefault(collider.entity, []).append(collider)
 
         for entity, colliders in entities.items():
