@@ -65,10 +65,25 @@ class EAnimator:
             return
         self.current_anim.update()
 
-    def get_index(self):
+    def get_index(self) -> int:
         if self.current_anim is None:
             raise Exception("Any animation are not played.")
-        return self.current_anim.current_index
+
+        current_frame = self.current_anim.frame_datas[self.current_anim.current_index]
+        if isinstance(current_frame, AnimEnd):
+            current_frame = next(
+                (
+                    frame
+                    for frame in reversed(
+                        self.current_anim.frame_datas[: self.current_anim.current_index]
+                    )
+                    if isinstance(frame, AnimFrame)
+                ),
+                None,
+            )
+        if not isinstance(current_frame, AnimFrame):
+            raise Exception("Current animation has no sprite frame.")
+        return current_frame.sprite_index
 
 
 class EasingBase:
