@@ -11,11 +11,35 @@ import pygame
 
 from pygdk import profile
 from pygdk.exceptions import AttachPermissionError
-from pygdk.Scene import Camera, Collider, EntityBase, Tilemap
+from pygdk.Scene import Camera, Collider, Entity, EntityBase, MovementModelMob, Tilemap
 from pygdk.scene import Scene, SceneManager
 
 
 class TestScene(unittest.TestCase):
+    def test_entity_on_update_runs_before_movement_model_update(self):
+        events = []
+
+        class MovementProbe(MovementModelMob):
+            def update(self):
+                events.append("movement")
+
+        class EntityProbe(Entity):
+            def on_update(self):
+                events.append("on_update")
+
+        entity = EntityProbe(
+            0,
+            0,
+            10,
+            10,
+            MovementProbe(0, 0, 0),
+            Mock(),
+        )
+
+        entity.update()
+
+        self.assertEqual(events, ["on_update", "movement"])
+
     def test_entity_kill_marks_entity_dead_and_removes_it_from_scene(self):
         scene = Scene()
         entity = EntityBase(0, 0, 10, 10)

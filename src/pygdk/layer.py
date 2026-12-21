@@ -10,6 +10,7 @@ from .time import BenchMark as _BenchMark
 
 class Layer:
     PERMISSIONS: list[_Any] = [
+        _GUI.base.Element,
         _GUI.Label,
         _GUI.Box,
         _GUI.Button,

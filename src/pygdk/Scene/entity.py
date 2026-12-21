@@ -45,9 +45,13 @@ class Entity(_base.EntityBase):
         if self.is_killed:
             return
 
+        self.on_update()
         super().update()
         if self.animator:
             self.animator.update()
+
+    def on_update(self) -> None:
+        """Called before updating the entity."""
 
     def draw(self, view_position: Vec2):
         if self.is_killed:
