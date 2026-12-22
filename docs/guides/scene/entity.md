@@ -28,6 +28,8 @@ scene.attach(enemy)
 animator are updated. Override it for per-frame behavior without replacing the
 entity's normal update sequence. Entities already killed before an update are
 skipped.
+`on_late_update()` is called for a living entity after its movement model and
+animator are updated. As mentioned above, the rest remains the same.
 
 If you override `update()` instead, call `super().update()` to keep the normal
 movement and animation updates. If you override `draw()`, call
