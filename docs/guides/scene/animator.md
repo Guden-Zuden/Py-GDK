@@ -29,11 +29,11 @@ Defines a sprite frame and the elapsed time at which it becomes active.
 AnimEnd(time: float)
 ```
 
-Defines the end of an entity animation loop.
+Marks the end time of an entity animation.
 
 `EAnimData` requires `AnimEnd` to be the final item in `frame_datas`. It also
-requires all entries to be ordered by time. A loop restarts when elapsed time
-passes the end time.
+requires all entries to be ordered by time. `EAnimator.play()` uses this time
+to determine when an animation completes or loops.
 
 ### `EAnimData`
 
@@ -67,10 +67,28 @@ entity_animator.play("idle")
 
 | Method | Description |
 | --- | --- |
-| `play(animation_name)` | Selects and starts using the named animation. |
+| `play(animation_name, loop=True, on_complete=None)` | Starts the named animation from its first frame. |
 | `update()` | Updates the currently selected animation. |
 | `get_index()` | Returns the active sprite index. Raises an exception if no animation is playing. |
-| `is_playing()` | Returns whether the target animation is playing. |
+| `is_playing(target_anim_name)` | Returns whether the named animation is currently running. |
+
+`loop` defaults to `True`, preserving the repeating behavior. Set it to
+`False` to play once. An optional zero-argument `on_complete` callback runs
+once after a non-looping animation passes its `AnimEnd.time`. If the animation
+loops, it does not complete and the callback is not called.
+
+```python
+entity_animator.play("walk")  # Repeats until another animation is played.
+entity_animator.play(
+    "attack",
+    loop=False,
+    on_complete=lambda: entity_animator.play("idle"),
+)
+```
+
+Calling `play()` again restarts the selected animation from its first frame.
+After a non-looping animation completes, its last sprite frame remains
+available for drawing, while `is_playing("attack")` returns `False`.
 
 Attach an entity animator to an entity:
 
@@ -98,7 +116,9 @@ entity_animator.play("walk")
 ```
 
 Unknown names raise a `KeyError` through the `anim_datas` dictionary lookup.
-Calling `get_index()` before `play()` raises an exception.
+Calling `get_index()` before `play()` raises an exception. Completion callbacks
+run from the entity's normal update cycle; the callback should accept no
+arguments.
 
 ## GUI animations
 

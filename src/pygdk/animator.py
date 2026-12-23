@@ -1,3 +1,4 @@
+from collections.abc import Callable as _Callable
 from dataclasses import dataclass as _dataclass
 from typing import Self as _Self
 
@@ -35,18 +36,28 @@ class EAnimData:
         self._timer = _time.Timer()
         self.current_index = 0
 
-    def update(self):
+    def reset(self) -> None:
+        self._timer.reset()
+        self.current_index = 0
+
+    def update(self, loop: bool = True) -> bool:
         self._timer.update()
-        if self.current_index == len(self.frame_datas) - 1:
-            if self.frame_datas[self.current_index].time < self._timer.time:
-                self._timer.reset()
-                self.current_index = 0
-            return
         while (
             self.current_index < len(self.frame_datas) - 1
             and self.frame_datas[self.current_index + 1].time <= self._timer.time
         ):
             self.current_index += 1
+
+        end_index = len(self.frame_datas) - 1
+        if (
+            self.current_index == end_index
+            and self._timer.time > self.frame_datas[end_index].time
+        ):
+            if loop:
+                self.reset()
+            else:
+                return True
+        return False
 
 
 class EAnimator:
@@ -55,15 +66,30 @@ class EAnimator:
     def __init__(self, anim_datas: dict[str, EAnimData]) -> None:
         self.current_anim: EAnimData | None = None
         self.anim_datas: dict[str, EAnimData] = anim_datas
+        self._loop = True
+        self._on_complete: _Callable[[], None] | None = None
+        self._completed = False
 
-    def play(self, animation_name: str):
-        self.current_anim = self.anim_datas[animation_name]
-        # TODO 呼び出されたときの挙動：最初からか途中からかどうか
+    def play(
+        self,
+        animation_name: str,
+        loop: bool = True,
+        on_complete: _Callable[[], None] | None = None,
+    ) -> None:
+        animation = self.anim_datas[animation_name]
+        animation.reset()
+        self.current_anim = animation
+        self._loop = loop
+        self._on_complete = on_complete
+        self._completed = False
 
     def update(self):
-        if self.current_anim is None:
+        if self.current_anim is None or self._completed:
             return
-        self.current_anim.update()
+        if self.current_anim.update(loop=self._loop):
+            self._completed = True
+            if self._on_complete is not None:
+                self._on_complete()
 
     def get_index(self) -> int:
         if self.current_anim is None:
@@ -88,6 +114,7 @@ class EAnimator:
     def is_playing(self, target_anim_name: str) -> bool:
         return (
             self.current_anim is not None
+            and not self._completed
             and self.anim_datas.get(target_anim_name) is self.current_anim
         )
 
