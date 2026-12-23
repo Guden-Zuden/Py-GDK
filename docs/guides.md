@@ -1,5 +1,7 @@
 # Py-GDK guides
 
+- Developer tools
+  - [debugger overlays](guides/debugger.md)
 - Layer
   - [base](guides/layer/base.md)
   - [box](guides/layer/box.md)

@@ -10,12 +10,44 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
 
 from pygdk import profile
+from pygdk.base import Anchor, Vec2
 from pygdk.exceptions import AttachPermissionError
 from pygdk.Scene import Camera, Collider, Entity, EntityBase, MovementModelMob, Tilemap
 from pygdk.scene import Scene, SceneManager
 
 
 class TestScene(unittest.TestCase):
+    def test_entity_sprite_anchor_defaults_to_center(self):
+        sprite = Mock()
+        entity = Entity(
+            10,
+            20,
+            32,
+            32,
+            MovementModelMob(0, 0, 0),
+            sprite,
+        )
+
+        entity.draw(Vec2())
+
+        sprite.draw.assert_called_once_with(0, 10, 20, anchor=Anchor.CENTER)
+
+    def test_entity_uses_configured_sprite_anchor(self):
+        sprite = Mock()
+        entity = Entity(
+            10,
+            20,
+            32,
+            32,
+            MovementModelMob(0, 0, 0),
+            sprite,
+            sprite_anchor=Anchor.BOTTOM,
+        )
+
+        entity.draw(Vec2())
+
+        sprite.draw.assert_called_once_with(0, 10, 20, anchor=Anchor.BOTTOM)
+
     def test_entity_on_update_runs_before_movement_model_update(self):
         events = []
 

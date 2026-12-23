@@ -36,6 +36,7 @@ GDK.run()
 - [Documentation index](docs/index.md)
 - [Quick start](docs/quickstart.md)
 - [All guides](docs/guides.md)
+- [Debugger overlays](docs/guides/debugger.md)
 - [GUI Layer guides](docs/guides/layer/base.md)
 - [Scene guides](docs/guides/scene/scene.md)
 
@@ -46,3 +47,4 @@ GDK.run()
 - Keyboard, mouse, and window event decorators
 - Entity movement and collision handling
 - Sprite, tilemap, and animator support
+- Debugger overlays for GUI layers and scenes, plus an FPS counter

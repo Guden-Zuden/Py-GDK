@@ -26,6 +26,7 @@ class Entity(_base.EntityBase):
         callback_col_enter: _Callable | None = None,
         callback_col_stay: _Callable | None = None,
         callback_col_leave: _Callable | None = None,
+        sprite_anchor: Anchor = Anchor.CENTER,
     ) -> None:
         super().__init__(
             x,
@@ -40,6 +41,7 @@ class Entity(_base.EntityBase):
         )
         self.sprite = sprite
         self.animator = animator
+        self.sprite_anchor = sprite_anchor
 
     def update(self):
         if self.is_killed:
@@ -70,7 +72,7 @@ class Entity(_base.EntityBase):
             # *(self.pos - view_position),
             round(screen_pos.x),
             round(screen_pos.y),
-            anchor=Anchor.BOTTOM,
+            anchor=self.sprite_anchor,
         )
 
         if self.colliders and _profile.is_show_colliders:
