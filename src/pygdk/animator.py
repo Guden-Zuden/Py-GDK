@@ -85,6 +85,12 @@ class EAnimator:
             raise Exception("Current animation has no sprite frame.")
         return current_frame.sprite_index
 
+    def is_playing(self, target_anim_name: str) -> bool:
+        return (
+            self.current_anim is not None
+            and self.anim_datas.get(target_anim_name) is self.current_anim
+        )
+
 
 class EasingBase:
     def __init__(self, dx: float, dy: float, dt: float) -> None:

@@ -70,6 +70,7 @@ entity_animator.play("idle")
 | `play(animation_name)` | Selects and starts using the named animation. |
 | `update()` | Updates the currently selected animation. |
 | `get_index()` | Returns the active sprite index. Raises an exception if no animation is playing. |
+| `is_playing()` | Returns whether the target animation is playing. |
 
 Attach an entity animator to an entity:
 
