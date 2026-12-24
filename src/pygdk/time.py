@@ -14,9 +14,7 @@ __import__ = [
 
 
 def printTime(deltaTime: float):
-    print(
-        f"Time: {f'{deltaTime:.4f}'} \t FPS: {f'{1 / deltaTime:.4f}'}"
-    )
+    print(f"Time: {f'{deltaTime:.4f}'} \t FPS: {f'{1 / deltaTime:.4f}'}")
 
 
 now: Callable[[], float] = perf_counter

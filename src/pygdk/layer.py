@@ -57,7 +57,6 @@ class Layer:
 
     def draw(self):
         with _BenchMark(f"{self}.draw()"):
-
             for component in self._GUIComponent_stack:
                 component.draw()
                 # component.surface
@@ -66,7 +65,6 @@ class Layer:
 
 class LayerObject(_event.EventObject):
     """NOT YET. DO NOT USE."""
-
 
 
 class LayerManager:

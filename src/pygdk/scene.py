@@ -68,17 +68,13 @@ class Scene:
 
     def _purge_killed_entities(self) -> None:
         killed_entities = {
-            id(entity)
-            for entity in self._entity_stack
-            if entity.is_killed
+            id(entity) for entity in self._entity_stack if entity.is_killed
         }
         if not killed_entities:
             return
 
         self._entity_stack = [
-            entity
-            for entity in self._entity_stack
-            if not entity.is_killed
+            entity for entity in self._entity_stack if not entity.is_killed
         ]
 
         for name, camera in list(self._camera_stack.items()):
@@ -98,8 +94,7 @@ class Scene:
             collision_layer.colliders = [
                 collider
                 for collider in collision_layer.colliders
-                if collider.entity is not None
-                and not collider.entity.is_killed
+                if collider.entity is not None and not collider.entity.is_killed
             ]
             collision_layer._prev_pairs = {
                 pair

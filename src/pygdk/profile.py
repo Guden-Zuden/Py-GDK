@@ -2,7 +2,6 @@
 Contains Values to be used globally.
 """
 
-
 import pygame as _pg
 
 from .base import (

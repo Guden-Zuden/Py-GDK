@@ -1,4 +1,4 @@
-"""Normally, we import this file with wild card."""
+"""Normally, import without wild card."""
 
 from __future__ import annotations
 

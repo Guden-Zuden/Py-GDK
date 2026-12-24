@@ -47,9 +47,7 @@ class EntityBase:
         self.callback_col_enter: _Callable[[EntityBase], None] | None = (
             callback_col_enter
         )
-        self.callback_col_stay: _Callable[[EntityBase], None] | None = (
-            callback_col_stay
-        )
+        self.callback_col_stay: _Callable[[EntityBase], None] | None = callback_col_stay
         self.callback_col_exit: _Callable[[EntityBase], None] | None = (
             callback_col_leave
         )

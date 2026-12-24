@@ -1,4 +1,3 @@
-
 import pygame as _pg
 
 from . import event as _event

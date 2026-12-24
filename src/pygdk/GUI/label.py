@@ -1,4 +1,3 @@
-
 import pygame as _pg
 
 from .. import animator as _animator
