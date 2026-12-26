@@ -70,7 +70,7 @@ class Window(_event.EventObject):
         self.window.flip()
 
     @_event.OnWindowResized()
-    def on_resized(self, e):
+    def on_resized(self, e: _event.Event):
         self.window_width = e.x
         self.window_height = e.y
 

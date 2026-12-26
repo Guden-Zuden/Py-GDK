@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 import copy
-from collections.abc import Sequence as _Sequence
+from typing import (
+    Sequence as _Sequence
+)
+from abc import (
+    abstractmethod as _abstractmethod
+)
 
 import pygame as _pg
 
@@ -24,8 +29,8 @@ class ContainerBase(_base.Element):
         self,
         u: float,
         v: float,
-        width: float,
-        height: float,
+        width: float | None = None,
+        height: float | None = None,
         *,
         background: _base.Background | None = None,
         padding: Padding | None = None,
@@ -43,10 +48,13 @@ class ContainerBase(_base.Element):
             bar_style = _profile.default_scrollbar_style
         if border is None:
             border = _profile.default_border
+
+
         super().__init__(
-            u, v, width, height, padding=padding, border=border, animator=animator
+            u, v, 0, 0, padding=padding, border=border, animator=animator
         )
 
+        self.item_size = Vec2(0, 0)
         self.background = background
         if items is not None:
             self.items: list[_base.Element] = list(items)
@@ -61,8 +69,6 @@ class ContainerBase(_base.Element):
         self.lock_vertical_scroll = lock_vertical_scroll
         self.lock_horizontal_scroll = lock_horizontal_scroll
 
-        self.item_size = Vec2(0, 0)
-
         self.scroll_h = 0
         self.scroll_v = 0
 
@@ -71,10 +77,14 @@ class ContainerBase(_base.Element):
         self.h_scrollBar_obj: _HorizontalScrollBar | None = None
 
         self.callback_mousewheelscrolled = self.on_mousewheelscroll
-        # if not no_register:
-        #     _event.EventManager.register_mousewheeldown(type(self).on_mousewheeldown)
-        #     _event.EventManager.register_mousewheelup(type(self).on_mousewheelup)
-        #     _event.EventManager.link_instance(self)
+        
+        self._calc_size()
+        if width is None:
+            width = self.item_size.width
+
+        if height is None:
+            height = self.item_size.height
+        self.size = Vec2(width, height)
 
     def adjust_size(self):
         width = abs(self.item_size.width - self.size.width)
@@ -221,11 +231,11 @@ class ContainerBase(_base.Element):
         self._calc_positions()
         self._calc_size()
 
-    def _calc_size(self):
-        pass
+    @_abstractmethod
+    def _calc_size(self): ...
 
-    def _calc_positions(self):
-        pass
+    @_abstractmethod
+    def _calc_positions(self): ...
 
 
 # containers
@@ -234,8 +244,8 @@ class VContainer(ContainerBase):
         self,
         u: float,
         v: float,
-        width: float,
-        height: float,
+        width: float | None = None,
+        height: float | None = None,
         *,
         background: Background | None = None,
         padding: Padding | None = None,
@@ -327,8 +337,8 @@ class HContainer(ContainerBase):
         self,
         u: float,
         v: float,
-        width: float,
-        height: float,
+        width: float | None = None,
+        height: float | None = None,
         *,
         background: Background | None = None,
         padding: Padding | None = None,
@@ -435,8 +445,8 @@ class GridContainer(ContainerBase):
         self,
         u: float,
         v: float,
-        width: float,
-        height: float,
+        width: float | None = None,
+        height: float | None = None,
         grid_col: int = -1,
         grid_row: int = -1,
         *,
@@ -458,6 +468,8 @@ class GridContainer(ContainerBase):
             border = _profile.default_border
         if grid_col < 1 or grid_row < 1:
             raise Exception("Invalid number. It must be more than 1.")
+        self.grid_col, self.grid_row = grid_col, grid_row
+        
         super().__init__(
             u,
             v,
@@ -473,7 +485,6 @@ class GridContainer(ContainerBase):
             border=border,
             animator=animator,
         )
-        self.grid_col, self.grid_row = grid_col, grid_row
 
         self._calc_size()
         self._calc_positions()

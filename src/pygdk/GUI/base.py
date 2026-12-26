@@ -15,7 +15,11 @@ logger = _logging.getLogger(__name__)
 
 from pygdk.animator import GAnimator
 
-from .. import event, mouse, profile
+from .. import (
+    event as _event, 
+    mouse as _mouse, 
+    profile as _profile,
+)
 from ..base import *
 
 if _TYPE_CHECKING:
@@ -23,8 +27,8 @@ if _TYPE_CHECKING:
 
 
 def _pos2uv(pos: Vec2, width: float, height: float) -> Vec2:
-    u = (2 * pos.x - profile.width + width) / profile.width
-    v = (2 * pos.y - profile.height + height) / profile.height
+    u = (2 * pos.x - _profile.width + width) / _profile.width
+    v = (2 * pos.y - _profile.height + height) / _profile.height
     return Vec2(u, v)
 
 
@@ -53,8 +57,8 @@ def _uv2pos(
     anchor: Anchor | None = None,
 ) -> Vec2:
     pos = Vec2(
-        profile.width / 2 + profile.width / 2 * uv[0] - width / 2,
-        profile.height / 2 + profile.height / 2 * uv[1] - height / 2,
+        _profile.width / 2 + _profile.width / 2 * uv[0] - width / 2,
+        _profile.height / 2 + _profile.height / 2 * uv[1] - height / 2,
     )
     if anchor is None:
         pass  # do nothing
@@ -134,7 +138,7 @@ class Element:
         width: float,
         height: float,
         *,
-        padding: Padding,
+        padding: Padding | None = None,
         border: Border | None = None,
         animator: GAnimator | None = None,
         feedback_option: FeedbackOption | None = None,
@@ -153,7 +157,11 @@ class Element:
         else:
             self.feedback_option = FeedbackOption()
 
-        self._padding = padding
+        if padding:
+            self._padding = padding
+        else:
+            self._padding = _profile.default_padding
+            
         self._border = border
 
         self.parent: object | None = None
@@ -167,12 +175,12 @@ class Element:
         self.visible = True
 
         # event callbacks
-        self.callback_enter: _Callable | None = None
-        self.callback_leave: _Callable | None = None
-        self.callback_mousewheelscrolled: _Callable | None = None
-        self.callback_hovered: _Callable | None = None
-        self.callback_pressed: _Callable | None = None
-        self.callback_clicked: _Callable | None = None
+        self.callback_enter: _Callable[[], None] | None = None
+        self.callback_leave: _Callable[[], None] | None = None
+        self.callback_mousewheelscrolled: _Callable[[_event.Event], None] | None = None
+        self.callback_hovered: _Callable[[], None] | None = None
+        self.callback_pressed: _Callable[[], None] | None = None
+        self.callback_clicked: _Callable[[], None] | None = None
 
         # dirty flags
         self._dirty = True
@@ -214,7 +222,7 @@ class Element:
         return self
 
     def _layout_signature(self) -> tuple[object, ...]:
-        signature: list[object] = [(profile.width, profile.height)]
+        signature: list[object] = [(_profile.width, _profile.height)]
         parent = self.parent
         while isinstance(parent, Element):
             signature.append((id(parent), parent.size.tuple))
@@ -397,7 +405,7 @@ class Element:
             `surface` is only for this class, Element.
             Call with no arguments.
         """
-        assert profile.window
+        assert _profile.window
         if not self.should_flush():
             return
 
@@ -431,10 +439,10 @@ class Element:
                 self.output_surface.blit(self._click_feedback_surface)
 
             # show on the screen
-            profile.window.surface.blit(self.output_surface, abs_pos.tuple)
+            _profile.window.surface.blit(self.output_surface, abs_pos.tuple)
 
             if self._border:
-                profile.window.surface.blit(
+                _profile.window.surface.blit(
                     self.border_surface, (abs_pos - self._border.width).tuple
                 )
 
@@ -572,7 +580,7 @@ class Element:
         """
         self._uv = value.copy()
         if issubclass(type(self.parent), Element):
-            self._pos = _uv2pos_elm(value.tuple, *self.size, *self.parent.size)
+            self._pos = _uv2pos_elm(value.tuple, *self.size, *self.parent.size) # pyright: ignore (self.parent must be Element's subclass)
         else:
             self._pos = _uv2pos(value.tuple, *self.size)
         self.set_dirty()
@@ -589,7 +597,7 @@ class Element:
         """
         self._uv.x = value
         if issubclass(type(self.parent), Element):
-            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore
+            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore (self.parent must be Element's subclass)
         else:
             self._pos = _uv2pos(self.uv.tuple, *self.size)
         self.set_dirty()
@@ -606,7 +614,7 @@ class Element:
         """
         self._uv.y = value
         if issubclass(type(self.parent), Element):
-            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore
+            self._pos = _uv2pos_elm(self.uv.tuple, *self.size, *self.parent.size)  # pyright: ignore (self.parent must be Element's subclass)
         else:
             self._pos = _uv2pos(self.uv.tuple, *self.size)
         self.set_dirty()
@@ -618,8 +626,8 @@ class Element:
     @pos.setter
     def pos(self, value: Vec2):
         self._pos = value.copy()
-        if isinstance(self.parent, Element):
-            self._uv = _pos2uv_elm(value, *self.size, *self.parent.size)
+        if issubclass(type(self.parent), Element):
+            self._uv = _pos2uv_elm(value, *self.size, *self.parent.size) # pyright: ignore (self.parent must be Element's subclass)
         else:
             self._uv = _pos2uv(value, *self.size)
         self.set_dirty()
@@ -681,12 +689,12 @@ class Element:
         element.parent = None
 
 
-class Frame(event.EventObject):
+class Frame(_event.EventObject):
     """
     Frame manages mouse events and other events.
     """
 
-    _event_phase = event.EventPhase.Element
+    _event_phase = _event.EventPhase.Element
     g_hovering: Frame | None = None
     g_focusing: Frame | None = None
 
@@ -709,10 +717,10 @@ class Frame(event.EventObject):
 
         if Frame.g_hovering:
             return
-        if self.element.collide_pos(mouse.get_pos()):
+        if self.element.collide_pos(_mouse.get_pos()):
             Frame.g_hovering = self
             self.hovering = True
-            if mouse.get_pressed().left:
+            if _mouse.get_pressed().left:
                 self.clicking = True
 
         # entering
@@ -724,15 +732,15 @@ class Frame(event.EventObject):
             if self.element.callback_leave:
                 self.element.callback_leave()
 
-    @event.OnUpdate()
+    @_event.OnUpdate()
     def on_update(self):
         if Frame.g_hovering is not self:
             return
         if self.element.callback_hovered:
             self.element.callback_hovered()
 
-    @event.OnMousewheelScroll()
-    def on_mousewheelscroll(self, e):
+    @_event.OnMousewheelScroll()
+    def on_mousewheelscroll(self, e: _event.Event):
         """
         Mouse wheel events behave slightly differently from other events.
 
@@ -743,7 +751,7 @@ class Frame(event.EventObject):
         if Frame.g_hovering is not self:
             return
         element: Element | None = self.element
-        is_shift = event.getMod().isShift()
+        is_shift = _event.getMod().isShift()
 
         while element is not None:
             if element.callback_mousewheelscrolled:
@@ -763,8 +771,8 @@ class Frame(event.EventObject):
             parent = element.parent
             element = parent if isinstance(parent, Element) else None
 
-    @event.OnMousebuttonDown(mouse.left)
-    def on_mousebuttondown(self, e):
+    @_event.OnMousebuttonDown(_mouse.left)
+    def on_mousebuttondown(self, e: _event.Event):
         if Frame.g_hovering is not self:
             if self.focusable:
                 self.focusing = False
@@ -776,8 +784,11 @@ class Frame(event.EventObject):
             self.focusing = True
             Frame.g_focusing = self
 
-    @event.OnMousebuttonUp(mouse.left)
-    def on_mousebuttonup(self, e):
+        if self.element.callback_pressed:
+            self.element.callback_pressed()
+
+    @_event.OnMousebuttonUp(_mouse.left)
+    def on_mousebuttonup(self, e: _event.Event):
         if Frame.g_hovering is not self:
             return
         if self.element.callback_clicked:
@@ -798,14 +809,14 @@ class PanelBase(Element):
         width: float,
         height: float,
         *,
-        padding: profile.Padding | None = None,
-        border: profile.Border | None = None,
+        padding: _profile.Padding | None = None,
+        border: _profile.Border | None = None,
         animator: GAnimator | None = None,
     ) -> None:
         if padding is None:
-            padding = profile.default_padding
+            padding = _profile.default_padding
         if border is None:
-            border = profile.default_border
+            border = _profile.default_border
         super().__init__(
             u, v, width, height, padding=padding, border=border, animator=animator
         )

@@ -21,5 +21,9 @@ from .scrollbar import (
     HorizontalScrollBar,
     VerticalScrollBar,
 )
+from .slider import (
+    HSlider,
+    VSlider,
+)
 from .text_input import TextInput
 from .toolbar import ToolBar

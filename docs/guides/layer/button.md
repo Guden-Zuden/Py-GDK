@@ -25,7 +25,6 @@ button = GDK.GUI.Button(
 )
 layer.attach(button)
 
-
 @button.OnClicked()
 def on_clicked():
     print("Started")

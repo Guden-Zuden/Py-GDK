@@ -46,7 +46,7 @@ class Vec2:
         return self._x
 
     @x.setter
-    def x(self, value):
+    def x(self, value: float):
         self._x = value
         self._set_dirty()
 
@@ -55,7 +55,7 @@ class Vec2:
         return self._y
 
     @y.setter
-    def y(self, value):
+    def y(self, value: float):
         self._y = value
         self._set_dirty()
 
@@ -64,7 +64,7 @@ class Vec2:
         return self.x
 
     @width.setter
-    def width(self, value):
+    def width(self, value: float):
         self.x = value
 
     @property
@@ -72,7 +72,7 @@ class Vec2:
         return self.y
 
     @height.setter
-    def height(self, value):
+    def height(self, value: float):
         self.y = value
 
     @property

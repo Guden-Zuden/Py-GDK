@@ -9,6 +9,7 @@ from .base import (
     Padding,
     ScrollBarStyle,
     TextAttributes,
+    Color,
     colors,
 )
 from .window import Window
@@ -29,6 +30,8 @@ default_padding = Padding(4)
 default_textAttributes = TextAttributes("msgothic", 20, (255, 255, 255))
 default_border = Border(0, colors.WHITE)
 default_scrollbar_style = ScrollBarStyle()
+default_slider_track_color = Color(80, 80, 255)
+default_slider_handle_color = Color(255, 255, 255)
 
 sprite_size: int = 32
 
